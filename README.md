@@ -108,6 +108,7 @@ reloj, la red, LibreOffice, GIMP, los discos y los fondos.
 - [`docs/GUIA_LUCAX.pdf`](docs/GUIA_LUCAX.pdf): guía de uso paso a paso.
 - [`docs/proceso.odt`](docs/proceso.odt): documento de proceso (editable).
 - [`docs/imagenes/`](docs/imagenes): capturas, logotipo y fondos.
+- [`docs/pedrozilla/`](docs/pedrozilla): cómo instalar el navegador Pedrozilla.
 
 ## Estado conocido de 0.1.21
 
@@ -115,7 +116,7 @@ reloj, la red, LibreOffice, GIMP, los discos y los fondos.
   SVG y la ISO no incluye el cargador SVG de gdk-pixbuf. Corregido en la
   siguiente compilación con iconos PNG.
 - **Pedrozilla** no está incluido en esta versión. La guía de instalación del
-  navegador está en [`docs/`](docs).
+  navegador está en [`docs/pedrozilla/`](docs/pedrozilla).
 
 ## Créditos
 
