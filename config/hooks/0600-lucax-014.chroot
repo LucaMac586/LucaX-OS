@@ -1,0 +1,56 @@
+#!/bin/sh
+# LucaX 0.1.21: hora, red, Firefox ESR e instalador desde el arranque.
+# No contiene contraseñas: Calamares las solicita en tiempo de ejecución.
+set -e
+
+# --- Hora: el reloj de VirtualBox se lee como UTC ---
+printf '%s\n' Europe/Madrid > /etc/timezone
+ln -sfn /usr/share/zoneinfo/Europe/Madrid /etc/localtime
+dpkg-reconfigure -f noninteractive tzdata >/dev/null 2>&1 || true
+systemctl enable systemd-timesyncd.service >/dev/null 2>&1 || true
+
+# --- Red: NetworkManager debe gestionar también el cableado ---
+mkdir -p /etc/NetworkManager/conf.d
+cat > /etc/NetworkManager/conf.d/99-lucax.conf <<'EOF'
+[main]
+managed=true
+
+[device]
+wifi.scan-rand-mac-address=no
+EOF
+systemctl enable NetworkManager.service >/dev/null 2>&1 || true
+
+# --- Firefox ESR (el paquete firefox de Jammy es solo un wrapper de snap) ---
+if [ -f /usr/share/lucax/firefox-esr-es-ES.tar.xz ]; then
+    mkdir -p /opt
+    tar -xJf /usr/share/lucax/firefox-esr-es-ES.tar.xz -C /opt
+    rm -f /usr/share/lucax/firefox-esr-es-ES.tar.xz
+fi
+ln -sfn /opt/firefox/firefox /usr/local/bin/firefox
+
+# --- Accesos directos visibles para el usuario Live ---
+# El instalador NO se pone en el escritorio: se lanza desde el menú de arranque
+# "Install LucaX" mediante /etc/xdg/autostart/lucax-instalador-autostart.desktop.
+rm -f /etc/skel/Desktop/lucax-instalador.desktop
+rm -f /home/luca/Desktop/lucax-instalador.desktop
+mkdir -p /etc/skel/Desktop
+if [ -f /usr/share/applications/firefox-lucax.desktop ]; then
+    cp /usr/share/applications/firefox-lucax.desktop /etc/skel/Desktop/firefox-lucax.desktop
+    chmod 755 /etc/skel/Desktop/firefox-lucax.desktop
+    if [ -d /home/luca/Desktop ]; then
+        cp /usr/share/applications/firefox-lucax.desktop /home/luca/Desktop/firefox-lucax.desktop
+        chmod 755 /home/luca/Desktop/firefox-lucax.desktop
+    fi
+fi
+
+# --- Quitar entradas duplicadas o que no funcionan ---
+# "Install System" (calamares.desktop) duplica a "Instalar LucaX".
+# "Web Browser" (xfce4-web-browser.desktop) falla con Input/output error.
+rm -f /usr/share/applications/calamares.desktop
+rm -f /usr/share/applications/xfce4-web-browser.desktop
+
+# --- Iconos del instalador y del navegador ---
+[ -f /usr/share/pixmaps/lucax-logo.png ] || cp /usr/share/backgrounds/lucax-wallpaper.png /usr/share/pixmaps/lucax-logo.png 2>/dev/null || true
+if [ -f /opt/firefox/browser/chrome/icons/default/default128.png ]; then
+    cp /opt/firefox/browser/chrome/icons/default/default128.png /usr/share/pixmaps/firefox-lucax.png
+fi

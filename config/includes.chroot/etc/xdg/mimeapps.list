@@ -1,0 +1,7 @@
+[Default Applications]
+text/html=firefox-lucax.desktop
+text/xml=firefox-lucax.desktop
+application/xhtml+xml=firefox-lucax.desktop
+x-scheme-handler/http=firefox-lucax.desktop
+x-scheme-handler/https=firefox-lucax.desktop
+x-scheme-handler/ftp=firefox-lucax.desktop

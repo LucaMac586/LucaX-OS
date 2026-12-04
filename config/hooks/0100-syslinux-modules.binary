@@ -1,0 +1,14 @@
+#!/bin/sh
+# Jammy's syslinux-common installs the COM32 modules under modules/bios,
+# but live-build only copies vesamenu.c32 from /usr/lib/syslinux.  Without
+# ldlinux.c32 and its dependencies the ISOLINUX menu cannot boot.
+set -e
+
+for module in /usr/lib/syslinux/modules/bios/*.c32; do
+    cp -f "${module}" binary/isolinux/
+done
+
+# live-build adds "boot=live config" itself; avoid duplicating boot=live.
+if [ -f binary/isolinux/live.cfg ]; then
+    sed -i 's/boot=live config boot=live /boot=live config /' binary/isolinux/live.cfg
+fi

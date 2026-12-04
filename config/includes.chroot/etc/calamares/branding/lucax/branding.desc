@@ -1,0 +1,38 @@
+---
+componentName: lucax
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 800px,560px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "LucaX"
+    shortProductName:    "LucaX"
+    version:             "0.1.21"
+    shortVersion:        "0.1.21"
+    versionedName:       "LucaX 0.1.21"
+    shortVersionedName:  "LucaX 0.1.21"
+    bootloaderEntryName: "Start LucaX"
+    productUrl:          ""
+    supportUrl:          ""
+    knownIssuesUrl:      ""
+    releaseNotesUrl:     ""
+    donateUrl:           ""
+
+images:
+    productIcon:    "logo-lucax.png"
+    productLogo:    "logo-lucax.png"
+    productWelcome: "logo-lucax.png"
+
+slideshow: "show.qml"
+slideshowAPI: 2
+
+style:
+   sidebarBackground:    "#1f2430"
+   sidebarText:          "#ffffff"
+   sidebarTextSelect:    "#1f2430"
+   sidebarTextHighlight: "#f39c12"

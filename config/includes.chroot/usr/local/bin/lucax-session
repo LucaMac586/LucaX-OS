@@ -1,0 +1,22 @@
+#!/bin/sh
+# Sesión por defecto de la ISO LucaX (la inicia LightDM como usuario luca).
+# Si el arranque eligió "Install LucaX", abre Calamares dentro de esta sesión X.
+LOG=/tmp/lucax-calamares.log
+MARK=/tmp/lucax-calamares.launched
+{
+    echo "=== LucaX session ==="
+    echo "cmdline: $(cat /proc/cmdline)"
+    echo "DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY USER=$(id -un)"
+    echo "fecha: $(date)"
+} > "$LOG" 2>&1
+
+if grep -q 'lucax-install' /proc/cmdline; then
+    rm -f "$MARK"
+    (
+        sudo -E calamares -D6 >> "$LOG" 2>&1
+        echo "calamares terminó con código $?" >> "$LOG"
+    ) &
+    touch "$MARK"
+fi
+
+exec startxfce4

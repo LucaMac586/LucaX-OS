@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Firefox ESR
+GenericName=Navegador web
+Comment=Navegar por Internet
+Exec=/opt/firefox/firefox %u
+Icon=firefox-lucax
+Terminal=false
+StartupNotify=true
+Categories=Network;WebBrowser;X-XFCE;
+MimeType=text/html;text/xml;application/xhtml+xml;application/xml;application/rss+xml;application/rdf+xml;image/gif;image/jpeg;image/png;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/ftp;
+X-AppStream-Ignore=true

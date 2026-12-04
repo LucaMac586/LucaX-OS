@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Instalar LucaX
+GenericName=Instalador de LucaX
+Comment=Instala LucaX en el disco y pregunta usuario, idioma y contraseñas
+Exec=sudo -E calamares -D6
+Icon=lucax-logo
+Terminal=false
+StartupNotify=true
+Categories=System;X-XFCE;
+X-AppStream-Ignore=true

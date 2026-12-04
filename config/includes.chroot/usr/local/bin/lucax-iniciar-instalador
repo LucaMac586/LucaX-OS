@@ -1,0 +1,9 @@
+#!/bin/sh
+# Respaldado por si la sesión lucax no se usa: solo se lanza una vez.
+MARK=/tmp/lucax-calamares.launched
+LOG=/tmp/lucax-calamares.log
+grep -q 'lucax-install' /proc/cmdline || exit 0
+[ -e "$MARK" ] && exit 0
+touch "$MARK"
+sleep 2
+exec sudo -E calamares -D6 >> "$LOG" 2>&1

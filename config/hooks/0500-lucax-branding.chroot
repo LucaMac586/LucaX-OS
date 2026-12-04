@@ -1,0 +1,207 @@
+#!/bin/sh
+# LucaX: personalización del sistema dentro del chroot.
+set -e
+
+WALL=/usr/share/backgrounds/lucax-wallpaper.png
+LOGO=/usr/share/pixmaps/lucax-logo.png
+
+# --- Fondo de XFCE (escritorio y pantalla de bloqueo de xfce4-screensaver) ---
+XFCONF=/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+mkdir -p "$XFCONF"
+cat > "$XFCONF/xfce4-desktop.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-desktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="image-path" type="string" value="/usr/share/backgrounds/lucax-wallpaper.png"/>
+        <property name="image-style" type="int" value="3"/>
+        <property name="last-image" type="string" value="/usr/share/backgrounds/lucax-wallpaper.png"/>
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/lucax-wallpaper.png"/>
+        </property>
+      </property>
+    </property>
+  </property>
+</channel>
+EOF
+mkdir -p /etc/xdg/xfce4/xfconf/xfce-perchannel-xml
+cp "$XFCONF/xfce4-desktop.xml" /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
+
+# El tema de iconos por defecto de XFCE es elementary-xfce-dark; copiar la
+# configuración al usuario evita iconos vacíos en el panel y el menú.
+[ -f /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml ] && \
+    cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml "$XFCONF/xsettings.xml" || true
+
+# Si VirtualBox ofrece un modo 16:9, usarlo para que el fondo se vea sin
+# deformar; si no, image-style=3 (estirar) rellena la pantalla igualmente.
+cat > /usr/local/bin/lucax-resolution <<'EOF'
+#!/bin/sh
+[ -x /usr/bin/xrandr ] || exit 0
+OUTPUT="$(xrandr 2>/dev/null | awk '/ connected/{print $1; exit}')"
+[ -n "$OUTPUT" ] || exit 0
+for MODE in 1920x1080 1366x768 1280x720; do
+    xrandr 2>/dev/null | grep -q " ${MODE} " || continue
+    xrandr --output "$OUTPUT" --mode "$MODE" 2>/dev/null && exit 0
+done
+exit 0
+EOF
+chmod 755 /usr/local/bin/lucax-resolution
+mkdir -p /etc/xdg/autostart
+cat > /etc/xdg/autostart/lucax-resolution.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=LucaX resolution
+Exec=/usr/local/bin/lucax-resolution
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+EOF
+
+# --- El bloqueo de sesión usa xfce4-screensaver ---
+cat > "$XFCONF/xfce4-session.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-session" version="1.0">
+  <property name="general" type="empty">
+    <property name="LockCommand" type="string" value="xfce4-screensaver-command --lock"/>
+  </property>
+</channel>
+EOF
+
+# --- Pantalla de inicio de sesión (LightDM GTK greeter) ---
+cat > /etc/lightdm/lightdm-gtk-greeter.conf <<EOF
+[greeter]
+background=$WALL
+user-background=false
+logo=$LOGO
+default-user-image=$LOGO
+theme-name=Adwaita
+icon-theme-name=Adwaita
+show-language-selector=true
+# No mostrar la lista de usuarios del sistema Live (evita ver "luca").
+hide-users=true
+show-manual-login=true
+EOF
+mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
+cp /etc/lightdm/lightdm-gtk-greeter.conf /etc/lightdm/lightdm-gtk-greeter.conf.d/99-lucax.conf
+
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/99-lucax.conf <<'EOF'
+[Seat:*]
+greeter-session=lightdm-gtk-greeter
+user-session=lucax
+autologin-session=lucax
+allow-user-switching=true
+autologin-user=luca
+autologin-user-timeout=0
+greeter-hide-users=true
+EOF
+
+# --- Usuario de la sesión Live y autologin ---
+# live-config no crea al usuario porque user-setup no está instalado, y su
+# script de lightdm solo edita /etc/lightdm/lightdm.conf (que no existe).
+# Lo creamos aquí y damos a luca acceso a sudo sin contraseña.
+for group in autologin lpadmin sambashare netdev; do
+    getent group "$group" >/dev/null || groupadd "$group"
+done
+if ! id -u luca >/dev/null 2>&1; then
+    useradd -m -s /bin/bash -G sudo,audio,video,cdrom,dip,plugdev,users,lpadmin,sambashare,netdev,autologin luca
+fi
+mkdir -p /etc/sudoers.d
+printf '%s\n' 'luca ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/99-lucax
+chmod 0440 /etc/sudoers.d/99-lucax
+printf '%s\n' '/usr/sbin/lightdm' > /etc/X11/default-display-manager
+ln -sf /lib/systemd/system/graphical.target /etc/systemd/system/default.target
+
+# --- Identidad del sistema ---
+echo lucax > /etc/hostname
+printf '127.0.0.1\tlocalhost lucax\n' > /etc/hosts
+cat > /etc/issue <<'EOF'
+LucaX 0.1.21 (Jammy) \n \l
+
+EOF
+rm -f /etc/os-release
+cat > /etc/os-release <<'EOF'
+NAME="LucaX"
+VERSION="0.1.21 (Jammy)"
+ID=lucax
+ID_LIKE=debian
+PRETTY_NAME="LucaX 0.1.21"
+VERSION_ID="0.1.21"
+EOF
+cat > /etc/lsb-release <<'EOF'
+DISTRIB_ID=LucaX
+DISTRIB_RELEASE=0.1.21
+DISTRIB_CODENAME=jammy
+DISTRIB_DESCRIPTION="LucaX 0.1.21"
+EOF
+cat > /etc/default/grub <<'EOF'
+# If you change this file, run 'update-grub' afterwards to update
+# /boot/grub/grub.cfg.
+GRUB_DEFAULT=0
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_TIMEOUT=0
+GRUB_DISTRIBUTOR="Start LucaX"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+GRUB_CMDLINE_LINUX=""
+EOF
+
+# Permisos legibles por el usuario lightdm.
+chmod 644 "$WALL" "$LOGO"
+
+# live-build espera isolinux.bin en /usr/lib/syslinux; en Jammy está en
+# /usr/lib/ISOLINUX (paquete isolinux).
+mkdir -p /usr/lib/syslinux
+ln -sf /usr/lib/ISOLINUX/isolinux.bin /usr/lib/syslinux/isolinux.bin
+ln -sf /usr/lib/syslinux/modules/bios/vesamenu.c32 /usr/lib/syslinux/vesamenu.c32
+
+# gfxboot-theme-ubuntu no existe en Jammy; live-build extrae de este tar un
+# archivo `bootlogo` (cpio) dentro del tema de arranque.
+mkdir -p /usr/share/gfxboot-theme-ubuntu
+( cd /usr/share/gfxboot-theme-ubuntu && printf '' | cpio --quiet -o -H newc > bootlogo )
+tar -czf /usr/share/gfxboot-theme-ubuntu/bootlogo.tar.gz \
+    -C /usr/share/gfxboot-theme-ubuntu bootlogo
+
+# En Jammy el ejecutable se llama rsvg-convert y usa otra sintaxis.
+cat > /usr/bin/rsvg <<'EOF'
+#!/bin/sh
+fmt=png
+h=480
+w=640
+in=""
+out=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --format|-f) fmt="$2"; shift 2 ;;
+        --height|-h) h="$2"; shift 2 ;;
+        --width|-w) w="$2"; shift 2 ;;
+        -o) out="$2"; shift 2 ;;
+        -*) shift ;;
+        *) if [ -z "$in" ]; then in="$1"; else out="$1"; fi; shift ;;
+    esac
+done
+exec /usr/bin/rsvg-convert -f "$fmt" -h "$h" -w "$w" -o "${out:-/dev/stdout}" "$in"
+EOF
+chmod 755 /usr/bin/rsvg
+
+# Asegurar el initramfs del kernel instalado (live-build no lo crea
+# cuando todavía no existe y solo intenta actualizarlo).
+for moddir in /lib/modules/*; do
+    [ -d "$moddir" ] || continue
+    kver="${moddir##*/}"
+    [ -e "/boot/initrd.img-$kver" ] || update-initramfs -k "$kver" -c
+done
+
+# live-build ejecuta `chmod` sobre todos los initrd en /boot; los enlaces
+# simbólicos que apuntan a un initrd todavía no generado rompen esa orden.
+find /boot -maxdepth 1 -type l ! -exec test -e {} \; -delete 2>/dev/null || true
+
+# snapd.seeded.service puede bloquear el arranque Live esperando el seed.
+# En la ISO Live no lo necesitamos.
+rm -f /etc/systemd/system/multi-user.target.wants/snapd.seeded.service \
+      /etc/systemd/system/cloud-final.service.wants/snapd.seeded.service || true
+
+# Plymouth quit puede bloquear el arranque en VirtualBox sin splash.
+mkdir -p /etc/systemd/system
+ln -sf /dev/null /etc/systemd/system/plymouth-quit-wait.service
+ln -sf /dev/null /etc/systemd/system/plymouth-quit.service

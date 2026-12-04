@@ -1,0 +1,55 @@
+#!/bin/sh
+# Se ejecuta dentro del sistema instalado por Calamares, antes de crear el
+# usuario elegido. Deja el sistema sin autologin ni usuario Live.
+set -e
+
+# Usuario Live y sus privilegios temporales.
+userdel -f -r luca 2>/dev/null || true
+groupdel luca 2>/dev/null || true
+rm -rf /home/luca
+rm -f /etc/sudoers.d/99-lucax
+
+# Arranque automático del instalador y sesión especial del Live.
+rm -f /etc/xdg/autostart/lucax-instalador-autostart.desktop
+rm -f /usr/share/xsessions/lucax.desktop
+rm -f /usr/local/bin/lucax-session
+rm -f /usr/local/bin/lucax-iniciar-instalador
+rm -f /usr/share/applications/lucax-instalador.desktop
+
+# El drop-in del Live fuerza autologin como luca y la sesión lucax.
+# El sistema instalado debe usar LightDM normal y la sesión XFCE.
+rm -f /etc/lightdm/lightdm.conf.d/99-lucax.conf
+mkdir -p /etc/lightdm
+cat > /etc/lightdm/lightdm.conf <<'EOF'
+[Seat:*]
+greeter-session=lightdm-gtk-greeter
+user-session=xfce
+allow-user-switching=true
+#autologin-user=
+EOF
+
+# En el Live el greeter oculta la lista de usuarios para no mostrar "luca".
+# En el sistema instalado debe volver a mostrarse la lista normal.
+for f in /etc/lightdm/lightdm-gtk-greeter.conf \
+         /etc/lightdm/lightdm-gtk-greeter.conf.d/*.conf
+do
+    [ -f "$f" ] || continue
+    sed -i '/^hide-users=/d; /^show-manual-login=/d' "$f"
+done
+
+# Restaurar servicios enmascarados solo para la ISO Live.
+rm -f /etc/systemd/system/plymouth-quit-wait.service       /etc/systemd/system/plymouth-quit.service
+
+# Reloj: el RTC del equipo está en UTC y la zona por defecto es Madrid.
+# (El módulo locale de Calamares puede sobrescribir la zona elegida.)
+printf '%s\n' '0.0 0 0.0' '0' 'UTC' > /etc/adjtime
+if [ ! -e /etc/localtime ]; then
+    ln -sf /usr/share/zoneinfo/Europe/Madrid /etc/localtime
+fi
+if [ ! -s /etc/timezone ]; then
+    printf 'Europe/Madrid\n' > /etc/timezone
+fi
+# Sincronizar por NTP cuando haya red.
+systemctl enable systemd-timesyncd >/dev/null 2>&1 || true
+
+exit 0

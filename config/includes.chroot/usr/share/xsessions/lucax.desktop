@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Name=LucaX
+Comment=Sesión LucaX: escritorio XFCE con instalador automático
+Exec=/usr/local/bin/lucax-session
+TryExec=/usr/local/bin/lucax-session
+Type=XSession
+DesktopNames=XFCE

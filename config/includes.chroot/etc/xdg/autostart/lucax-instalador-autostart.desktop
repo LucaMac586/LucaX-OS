@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=LucaX installer autostart
+Exec=/usr/local/bin/lucax-iniciar-instalador
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

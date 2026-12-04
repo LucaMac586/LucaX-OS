@@ -1,0 +1,33 @@
+#!/bin/sh
+# Shim de wget -> curl para debootstrap (el wget del sistema falla aquí).
+dest=""
+url=""
+insecure=""
+while [ "$#" -gt 0 ]; do
+    arg="$1"
+    case "$arg" in
+        -O)
+            shift
+            dest="$1"
+            ;;
+        -O*)
+            dest="${arg#-O}"
+            ;;
+        --no-check-certificate)
+            insecure="--insecure"
+            ;;
+        -nv|-q|--quiet|--no-verbose|--tries=*|--timeout=*|--read-timeout=*|--progress=dot:*)
+            ;;
+        -*)
+            ;;
+        *)
+            url="$arg"
+            ;;
+    esac
+    shift
+done
+
+[ -n "$url" ] || exit 1
+[ -n "$dest" ] || dest="${url##*/}"
+mkdir -p "${dest%/*}" 2>/dev/null || true
+exec curl -fsSL --retry 6 --retry-all-errors --retry-delay 2 $insecure -o "$dest" "$url"
