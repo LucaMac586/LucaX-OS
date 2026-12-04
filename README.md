@@ -5,7 +5,7 @@ para probarse en una máquina virtual e **instalarse** en el equipo con
 Calamares. Al arrancar muestra una única entrada, `Install LucaX`, y abre el
 instalador directamente.
 
-![Escritorio de LucaX](docs/imagenes/escritorio-lucax.png)
+![Escritorio de LucaX](docs/imagenes/logo-lucax.png)
 
 ## Descarga
 
