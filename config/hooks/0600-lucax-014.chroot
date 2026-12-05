@@ -1,5 +1,5 @@
 #!/bin/sh
-# LucaX 0.1.21: hora, red, Firefox ESR e instalador desde el arranque.
+# LucaX 0.1.22: hora, red, Firefox ESR e instalador desde el arranque.
 # No contiene contraseñas: Calamares las solicita en tiempo de ejecución.
 set -e
 

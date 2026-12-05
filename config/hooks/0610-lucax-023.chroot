@@ -1,0 +1,27 @@
+#!/bin/sh
+# LucaX 0.1.23: asegura el registro de LibreOffice y la caché de iconos.
+#
+# El paquete libreoffice-common publica sus .xcd en
+# /usr/lib/libreoffice/share/.registry y su postinst los copia a
+# /etc/libreoffice/registry creando el enlace share/registry. Si esa parte del
+# postinst no se ejecuta (instalación por extracción de .deb), LibreOffice no
+# arranca: no muestra error y no se abre ninguna ventana.
+set -e
+
+SRC=/usr/lib/libreoffice/share/.registry
+DST=/etc/libreoffice/registry
+
+if [ -d "$SRC" ]; then
+    mkdir -p "$DST"
+    cp -a "$SRC/." "$DST/"
+    if [ ! -L /usr/lib/libreoffice/share/registry ]; then
+        rm -rf /usr/lib/libreoffice/share/registry
+        ln -s /etc/libreoffice/registry /usr/lib/libreoffice/share/registry
+    fi
+fi
+
+# VLC trae iconos PNG nuevos en hicolor; refrescar la caché evita que el menú
+# se quede sin icono.
+if [ -d /usr/share/icons/hicolor ]; then
+    gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
+fi

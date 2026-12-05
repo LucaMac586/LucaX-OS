@@ -1,125 +1,223 @@
-# LucaX 0.1.21
+# LucaX 0.1.23
 
-Distribución **Live USB/DVD** basada en Ubuntu 22.04 (Jammy) y XFCE, pensada
-para probarse en una máquina virtual e **instalarse** en el equipo con
-Calamares. Al arrancar muestra una única entrada, `Install LucaX`, y abre el
-instalador directamente.
+Distro **Live USB/DVD** basada en Ubuntu 22.04 (Jammy) y XFCE. Se prueba en
+VirtualBox y su objetivo es **instalar LucaX**.
 
-![Escritorio de LucaX](docs/imagenes/escritorio-lucax.png)
+## Cambios de 0.1.23
 
-## Descarga
+- **LibreOffice vuelve a abrir (Writer, Calc, Impress, Draw, Math y Base).**
+  El paquete `libreoffice-common` guarda sus registros `.xcd` en
+  `/usr/lib/libreoffice/share/.registry`; su `postinst` los copia a
+  `/etc/libreoffice/registry` y crea el enlace
+  `/usr/lib/libreoffice/share/registry`. En la ISO esas dos cosas no se habían
+  ejecutado: `/etc/libreoffice/registry` estaba vacío y el enlace no existía,
+  así que LibreOffice abortaba al arrancar **sin mostrar ningún error y sin
+  abrir ninguna ventana**. Ahora el registro se copia y el enlace se crea
+  durante la construcción, y el hook `0610-lucax-023.chroot` lo garantiza en
+  futuras compilaciones. Verificado arrancando `soffice` desde el árbol de la
+  ISO.
+- **VLC en Aplicaciones → Multimedia.** Se instala VLC 3.0.16 con sus códecs y
+  plugins (FFmpeg, Qt5, salidas de vídeo, VA-API/VDPAU, DVD/Blu-ray, etc.).
+  Iconos PNG en `hicolor` y caché de iconos regenerada para que se vea el icono
+  en el menú. Verificado reproduciendo un WAV con la salida dummy.
+- `verify.sh` comprueba ahora el registro de LibreOffice, el enlace
+  `share/registry` y la presencia de VLC.
 
-La imagen de esta versión está publicada en **Releases**:
+## Cambios de 0.1.22
+
+- **Icono de Discos arreglado de verdad.** El caché de iconos ya estaba bien en
+  0.1.21, pero el icono de **Discos** era solo SVG
+  (`org.gnome.DiskUtility.svg`) y el sistema no tiene cargado el *loader* SVG de
+  gdk-pixbuf (`libpixbufloader-svg.so`), así que GTK no podía pintarlo y dejaba
+  el hueco vacío. Ahora el icono se instala rasterizado en PNG en 16, 22, 24,
+  32, 48, 64, 128 y 256 px, y se retiran los SVG sueltos de **Discos** y
+  **GParted** para que GTK nunca elija un SVG que no puede cargar.
+  Comprobado con el mismo resolvedor de iconos de GTK que usa XFCE: a 16–64 px
+  devuelve siempre un PNG existente.
+- **Pedrozilla vuelve, siguiendo la guía de capturas.** Se reproduce el
+  procedimiento de la carpeta `Pedrozilla` del USB:
+  - `git`, `python3-venv`, `libnss3`, `libnspr4` y `libxcb-cursor0` quedan
+    instalados (paquetes del `paso1`, `paso3` y `paso11`).
+  - `PySide6` 6.6.3.1 (el que resuelve `requirements.txt`, `paso4`) y el código
+    del repo quedan en `/opt/pedrozilla`, con `app/`, `site-packages/` y
+    `lanzar.sh` (equivalente al `paso5`–`paso7`).
+  - Entrada **Pedrozilla** en **Internet** (`paso9`–`paso10` y `resultado`), con
+    icono PNG propio.
+  - **Sin `lucaa`:** la guía usaba `/home/lucaa/pedrozilla` y
+    `/home/lucaa/pedrozilla/venv`; aquí el lanzador usa `/opt/pedrozilla` y
+    `$HOME`, así que funciona con el usuario que se escriba en Calamares. Además
+    cada cuenta nueva recibe `~/pedrozilla/lanzar.sh` desde `/etc/skel`.
+- Se mantiene todo lo de 0.1.21 (fondos 4K, etc.).
+
+## Cambios de 0.1.21
+
+- **Se retira Pedrozilla.** Se elimina el navegador y todo lo que traía
+  (`/opt/pedrozilla`, lanzador, iconos y PySide6). El navegador preferido vuelve
+  a ser Firefox ESR, como en 0.1.19.
+- **Discos en Aplicaciones → Sistema, ahora con icono.**
+  - **Discos** (`gnome-disk-utility`): ver discos, particiones, capacidad,
+    sistema de archivos, montar/desmontar y estado SMART.
+  - **GParted** (`gparted`): editor de particiones.
+  - Se añade `policykit-1-gnome` (autostart) para que ambos puedan pedir
+    permisos de administrador.
+  - **Causa del icono ausente:** los iconos se copiaban a
+    `/usr/share/icons/hicolor`, pero el `icon-theme.cache` de ese tema seguía
+    siendo el antiguo. GTK lo daba por válido (los directorios no cambiaban de
+    fecha) y no veía los iconos nuevos. Ahora se regenera el caché de `hicolor`
+    con `gtk-update-icon-cache` al construir la ISO.
+- **Tres fondos de escritorio nuevos.** `fondo_lucax_azul_4k.png`,
+  `fondo_lucax_verde_4k.png` y `fondo_lucax_amarillo_4k.png` (3840×2160) se
+  instalan en `/usr/share/backgrounds`, la carpeta que muestra
+  **Configuración → Escritorio → Fondo**.
+- Se mantiene todo lo de 0.1.19 (LibreOffice, GIMP, red, hora, GRUB, etc.).
+
+## Cambios de 0.1.19
+
+- **Oficina: LibreOffice completo.** Se añaden Writer, Calc, Impress, Draw,
+  Math y Base, con `libreoffice-gtk3` y el estilo Colibre. Aparecen en el menú
+  **Oficina** (`Categories=Office`).
+- **Gráfico: GIMP.** Se añade GIMP 2.10 (con `gimp-data`, `libgimp2.0`, GEGL,
+  BABL, etc.). Aparece en el menú **Gráfico** (`Categories=Graphics`).
+- **Red por cable arreglada.** Ubuntu deja el cable *unmanaged* en
+  `/usr/lib/NetworkManager/conf.d/10-globally-managed-devices.conf`
+  (`unmanaged-devices=*,except:type:wifi,...`), por eso `nmcli` mostraba
+  `enp0s3` con `CONNECTION --` y sin Internet. Se añade
+  `except:type:ethernet` para que NetworkManager gestione también la Ethernet.
+- **Instalación completa: corregido `bootloader.conf`.** El módulo `bootloader`
+  de Calamares 3.2 fallaba al ~90 % con `KeyError: 'grubInstall'` porque la
+  configuración solo tenía `efiBootLoader`/`efiBootLoaderId`. Ahora incluye
+  `grubInstall`, `grubMkconfig`, `grubCfg`, `grubProbe`, `kernel`, `img`,
+  `fallback`, `timeout`, `efiBootMgr`, `efiBootloaderId` e
+  `installEFIFallback`.
+- **Hora correcta en Live.** `live-config` (componente `tzdata`) forzaba
+  `Etc/UTC` porque el arranque no llevaba `timezone=`. Se añade
+  `timezone=Europe/Madrid` a la entrada `Install LucaX`, de modo que el reloj
+  ya no va 1 h atrasado.
+- **Hora correcta en el sistema instalado.** Se añade `/etc/adjtime` con RTC en
+  `UTC`, `lucax-clean-target` garantiza `adjtime`/`localtime`/`timezone` y
+  habilita `systemd-timesyncd` (NTP).
+- **Menú de GRUB visible.** `/etc/default/grub` pasa a `GRUB_TIMEOUT=5` y
+  `GRUB_TIMEOUT_STYLE=menu`, para que al arrancar se vea la entrada
+  `Start LucaX` en lugar de arrancar en oculto.
+- Se mantiene la corrección de la causa raíz del bucle gráfico: los archivos
+  `root`-only (`/etc/shadow`, `/etc/gshadow`, `/etc/sudoers`, `/etc/ufw/*`,
+  `/boot/vmlinuz-*`, `/boot/System.map-*`) se restauran con el archivo *pseudo*
+  de `mksquashfs`; el usuario `luca` del Live tiene contraseña `lucax` solo en
+  Live; sin `nomodeset` ni `xorg.conf.d` forzado.
+- Se mantienen correcciones previas: `plymouth-quit*` y `snapd.seeded.service`
+  deshabilitados en Live, `fstab.conf`/`mount.conf` con `mountOptions`,
+  `unpackfs` apuntando al archivo real del medio, contraseña de root, greeter
+  sin mostrar `luca` y limpieza del usuario Live en el sistema instalado.
+
+## ISO actual
 
 ```text
-lucax-0.1.21-amd64.iso
-sha256: e3088365db6cddd9c6cf43d4ef137b970fa0eef619886bb2e69ca1c3dbf303a0
-volumen: LUCAX_0.1.21
-tamaño: 1,6 GB
+lucax-0.1.23-amd64.iso
+sha256: 17e03dc90633d5462a3b235040a1ffa2dfa60cce00a4a614074b12f3026d2ad8
+volumen: LUCAX_0.1.23
 ```
 
-Es una ISO **solo BIOS** (isolinux), arrancable desde USB con Rufus, balenaEtcher
-o `dd`. No arranca en modo EFI.
-
-## Qué incluye
-
-- **Instalador Calamares** en español: disco, usuario, contraseña de usuario y
-  contraseña de **root**. No reutiliza la contraseña de usuario para root.
-- **GRUB** en el sistema instalado con la entrada `Start LucaX`.
-- **Escritorio XFCE** con panel, Thunar, terminal y los ajustes ya aplicados.
-- **Hora correcta** (`Europe/Madrid`, RTC en UTC y `systemd-timesyncd`).
-- **Red por cable** gestionada por NetworkManager (Ubuntu la deja *unmanaged*
-  por defecto; aquí se corrige).
-- **LibreOffice completo** en el menú *Oficina*: Writer, Calc, Impress, Draw,
-  Math y Base.
-- **GIMP 2.10** en el menú *Gráfico*.
-- **Discos** (gnome-disk-utility) y **GParted** en *Aplicaciones → Sistema* para
-  ver discos, particiones, sistemas de archivos y estado SMART.
-- **Firefox ESR** en español como navegador.
-- **Tres fondos 4K** adicionales (azul, verde y amarillo) en
-  *Configuración → Escritorio → Fondo*.
-- El usuario del Live (`luca` / `lucax`) **se elimina al instalar**, junto con
-  su autologin y sus permisos temporales de sudo.
-
-## Probarla en VirtualBox
-
-| Ajuste | Valor |
-|---|---|
-| Tipo / Versión | Linux → Ubuntu (64-bit) |
-| RAM | 4096 MB (mínimo 3072) |
-| CPUs | 2 |
-| Disco duro | VDI dinámico de 25–30 GB, en SATA |
-| EFI | **Desactivada** (la ISO es solo BIOS) |
-| Vídeo | VBoxSVGA, 128 MB, 3D desactivado |
-| Red | NAT |
-
-En VirtualBox 7 hay que elegir **«Skip Unattended Installation»** al crear la
-máquina; si no, VirtualBox intenta instalar Ubuntu por su cuenta.
-
-> Calamares muestra *«There are no partitions to install on»* si la máquina
-> virtual no tiene ningún disco duro añadido.
-
-## Instalar
-
-1. Arranca la ISO y elige `Install LucaX`.
-2. En el Live, la contraseña de administrador es `lucax` (solo para la sesión
-   Live; no se copia al sistema instalado).
-3. Elige disco, teclado, zona horaria (`Europe/Madrid`), usuario, contraseña y
-   contraseña de **root**.
-4. Al terminar, **expulsa la ISO** o pon el disco duro primero en el orden de
-   arranque. Si no, volverás a entrar en el Live.
-5. Arranca el sistema instalado: en GRUB verás `Start LucaX`.
-
-## Estructura del repositorio
+Copia en EPICURO (verificada con `cmp`):
 
 ```text
-build.sh                 compilación de la ISO con live-build
-verify.sh                comprobaciones automáticas de la ISO generada
-bin/wget                 envoltorio de descarga usado durante la compilación
-config/                  configuración de live-build
-├── binary               nombre y volumen de la ISO
-├── hooks                personalizaciones (branding, Firefox, limpieza…)
-├── includes.chroot      archivos que se copian al sistema
-│   ├── etc/calamares    instalador y marca
-│   ├── etc/default/grub GRUB_DISTRIBUTOR="Start LucaX"
-│   └── usr/share/...    fondos, iconos, lanzadores
-├── includes.binary      isolinux y menú de arranque
-└── package-lists        paquetes incluidos
-docs/                    guía de uso, documento de proceso e imágenes
+/media/luca/EPICURO/lucax-0.1.23-amd64.iso
 ```
 
-La ISO se genera con:
+0.1.20 y 0.1.21 quedan descartadas; no se conservan copias de trabajo.
+
+## Requisito importante en VirtualBox
+
+Calamares muestra **"There are no partitions to install on"** cuando la máquina
+virtual no tiene ningún disco duro. El instalador no puede crear el disco por sí
+solo.
+
+Antes de arrancar la ISO:
+
+1. Abre **Configuración → Almacenamiento** de la VM.
+2. Añade un disco duro virtual (VDI) de **10 GB o más** en el controlador SATA.
+3. Arranca la ISO y elige `Install LucaX`.
+
+Si el disco ya existe pero está vacío, Calamares podrá particionarlo. Si no hay
+disco, el primer paso no deja avanzar.
+
+## Instalación y usuario
+
+- Al elegir `Install LucaX` se abre Calamares.
+- En la página **Usuarios** no aparece ninguna cuenta: se escribe el usuario,
+  su contraseña y **también la contraseña de root**.
+- Tras copiar el sistema, Calamares ejecuta:
+  1. `unpackfs` → copia el sistema desde el archivo
+     `/lib/live/mount/medium/live/filesystem.squashfs`.
+  2. `removeuser` → `userdel -f -r luca`.
+  3. `shellprocess` → `/usr/local/bin/lucax-clean-target`, que elimina
+     `99-lucax.conf`, `lucax.desktop`, `lucax-session`,
+     `lucax-iniciar-instalador`, el autostart del instalador,
+     `/etc/sudoers.d/99-lucax` y las opciones `hide-users` del greeter;
+     deja un `lightdm.conf` limpio con `user-session=xfce`.
+  4. `users` → crea la cuenta elegida y asigna la contraseña de root.
+- El sistema instalado arranca en LightDM normal, sin autologin, muestra el
+  usuario creado y no conserva `luca`.
+
+## Menú y sesión Live
+
+- Menú de arranque: una sola entrada, `Install LucaX`.
+- Sin `Live ()` ni `Live (failsafe)`.
+- LightDM inicia la sesión `lucax`; su script lanza Calamares si el kernel
+  arrancó con `lucax-install`.
+- El greeter del Live oculta la lista de usuarios (`hide-users=true`), así que
+  no se ve la cuenta `luca`.
+- Log de diagnóstico dentro de la sesión Live: `/tmp/lucax-calamares.log`.
+
+## Archivos clave
+
+- `config/includes.binary/isolinux/install.cfg`: entrada `Install LucaX` con
+  `nottyautologin lucax-install`.
+- `config/includes.binary/isolinux/menu.cfg`: incluye solo `install.cfg`.
+- `config/includes.chroot/etc/calamares/modules/unpackfs.conf`: ruta correcta
+  al archivo `filesystem.squashfs` del medio.
+- `config/includes.chroot/etc/calamares/settings.conf`: secuencia con
+  `removeuser` y `shellprocess` tras `unpackfs`.
+- `config/includes.chroot/etc/calamares/modules/removeuser.conf`: borra `luca`.
+- `config/includes.chroot/etc/calamares/modules/shellprocess.conf`: ejecuta el
+  script de limpieza en el destino.
+- `config/includes.chroot/etc/calamares/modules/users.conf`: pide contraseña de
+  usuario y de root, sin presets.
+- `config/includes.chroot/etc/calamares/modules/displaymanager.conf`:
+  `desktopFile: "xfce"`.
+- `config/includes.chroot/usr/local/bin/lucax-clean-target`: limpieza del
+  sistema instalado.
+- `config/includes.chroot/usr/share/xsessions/lucax.desktop`: sesión Live.
+- `config/includes.chroot/usr/local/bin/lucax-session`: lanza Calamares y XFCE.
+- `config/includes.chroot/etc/lightdm/lightdm.conf.d/99-lucax.conf`:
+  sesión `lucax` y autologin (solo Live).
+- `config/includes.chroot/usr/share/applications/lucax-instalador.desktop`:
+  única entrada del instalador en el menú.
+- `config/package-lists/lucax.list.chroot`: lista de paquetes.
+- `config/includes.chroot/usr/share/backgrounds/fondo_lucax_*_4k.png`: los tres
+  fondos nuevos (azul, verde y amarillo).
+- `config/includes.chroot/usr/share/applications/lucax-discos.desktop`: entrada
+  **Discos** del menú Sistema.
+- `config/hooks/0600-lucax-014.chroot`: elimina `calamares.desktop` y
+  `xfce4-web-browser.desktop`.
+
+## Construir y verificar
 
 ```sh
-sudo ./build.sh          # live-build; pide la contraseña del usuario
-./verify.sh lucax-0.1.21-amd64.iso
+cd lucax
+./build.sh
+./verify.sh
 ```
 
-`verify.sh` monta la ISO, extrae el `filesystem.squashfs` y comprueba el menú de
-arranque, los paquetes, los archivos críticos, el bootloader de Calamares, el
-reloj, la red, LibreOffice, GIMP, los discos y los fondos.
+## Seguridad
 
-> El archivo `config/includes.chroot/usr/share/lucax/firefox-esr-es-ES.tar.xz`
-> (Firefox ESR en español, ~89 MB) no se guarda en el repositorio. Si quieres
-> reconstruir la ISO, colócalo en esa ruta antes de compilar.
+- **No hay contraseñas personales guardadas en archivos ni scripts.**
+- La sesión Live usa `luca` sin contraseña y `sudo` sin contraseña solo en vivo.
+- El sistema instalado pide las contraseñas durante la instalación: usuario,
+  verificación y contraseña de root.
 
-## Documentación
+## Notas
 
-- [`docs/GUIA_LUCAX.pdf`](docs/GUIA_LUCAX.pdf): guía de uso paso a paso.
-- [`docs/proceso.odt`](docs/proceso.odt): documento de proceso (editable).
-- [`docs/imagenes/`](docs/imagenes): capturas, logotipo y fondos.
-- [`docs/pedrozilla/`](docs/pedrozilla): cómo instalar el navegador Pedrozilla.
-
-## Estado conocido de 0.1.21
-
-- El icono de **Discos** no se ve en el menú: el tema solo tenía el icono en
-  SVG y la ISO no incluye el cargador SVG de gdk-pixbuf. Corregido en la
-  siguiente compilación con iconos PNG.
-- **Pedrozilla** no está incluido en esta versión. La guía de instalación del
-  navegador está en [`docs/pedrozilla/`](docs/pedrozilla).
-
-## Créditos
-
-LucaX se apoya en Ubuntu, Debian live-build, XFCE, Calamares, LibreOffice,
-GIMP, Firefox y las herramientas de GNOME y GParted. Cada componente mantiene su
-propia licencia.
+- No se ha tocado `/media/luca/EPICURO/lucax-remaster`.
+- Las capturas del usuario están en `/media/luca/EPICURO/capturas lucax`.
+- Guest Additions se instalan manualmente desde VirtualBox dentro de la sesión
+  Live; los cambios no persisten tras reiniciar.

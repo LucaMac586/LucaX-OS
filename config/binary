@@ -87,7 +87,7 @@ LB_ISO_PUBLISHER="LucaX"
 
 # $LB_ISO_VOLUME: set iso volume (max 32 chars)
 # (Default: LUCAX_0.1.0)
-LB_ISO_VOLUME="LUCAX_0.1.21"
+LB_ISO_VOLUME="LUCAX_0.1.23"
 
 # $LB_EXT_BLOCKSIZE: set EXT block size
 # (Default: unset)

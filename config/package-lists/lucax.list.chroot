@@ -93,14 +93,15 @@ gparted
 gnome-disk-utility
 policykit-1-gnome
 
+# Reproductor multimedia (Aplicaciones > Multimedia)
+vlc
+vlc-l10n
 
-# Oficina y graficos
-libreoffice-writer
-libreoffice-calc
-libreoffice-impress
-libreoffice-draw
-libreoffice-math
-libreoffice-base
-libreoffice-gtk3
-libreoffice-style-colibre
-gimp
+
+# Pedrozilla: los pasos de la guía usan git, venv y estas bibliotecas
+# (el entorno ya viene preinstalado en /opt/pedrozilla)
+git
+python3-venv
+libnss3
+libnspr4
+libxcb-cursor0

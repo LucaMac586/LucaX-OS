@@ -2,7 +2,7 @@
 # Comprobaciones básicas de la ISO generada (sin contraseñas guardadas).
 set -e
 cd "$(dirname "$0")"
-ISO="${1:-lucax-0.1.21-amd64.iso}"
+ISO="${1:-lucax-0.1.23-amd64.iso}"
 D=/tmp/opencode/lucax-0121-verify
 rm -rf "$D"
 mkdir -p "$D/live"
@@ -94,6 +94,10 @@ done
 unsquashfs -cat "$SQ" usr/share/applications/gimp.desktop 2>/dev/null | grep -q '^Categories=Graphics' && echo "OK: gimp (Gráfico)" || { echo "ERROR: falta gimp"; exit 1; }
 unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/usr/bin/gimp-2.10$' && echo "OK: binario gimp" || { echo "ERROR: falta binario gimp"; exit 1; }
 unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/usr/lib/libreoffice/program/soffice.bin$' && echo "OK: binario libreoffice" || { echo "ERROR: falta binario libreoffice"; exit 1; }
+unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/etc/libreoffice/registry/main.xcd$' && echo "OK: registro de LibreOffice en /etc" || { echo "ERROR: falta el registro de LibreOffice (LibreOffice no arrancaría)"; exit 1; }
+unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/usr/lib/libreoffice/share/registry -> /etc/libreoffice/registry$' && echo "OK: enlace share/registry de LibreOffice" || { echo "ERROR: falta enlace share/registry"; exit 1; }
+unsquashfs -cat "$SQ" usr/share/applications/vlc.desktop 2>/dev/null | grep -q '^Categories=.*AudioVideo' && echo "OK: vlc (Multimedia)" || { echo "ERROR: falta vlc"; exit 1; }
+unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/usr/bin/vlc$' && echo "OK: binario vlc" || { echo "ERROR: falta binario vlc"; exit 1; }
 
 echo "== Discos (Sistema) =="
 unsquashfs -cat "$SQ" usr/share/applications/lucax-discos.desktop 2>/dev/null | grep -q '^Categories=System' && echo "OK: Discos en Sistema" || { echo "ERROR: falta Discos"; exit 1; }
@@ -102,13 +106,36 @@ for p in usr/bin/gnome-disks usr/sbin/gparted usr/libexec/gpartedbin usr/lib/pol
     unsquashfs -ll "$SQ" 2>/dev/null | grep -q "squashfs-root/$p" && echo "OK: $p" || { echo "ERROR: falta $p"; exit 1; }
 done
 unsquashfs -cat "$SQ" usr/share/glib-2.0/schemas/gschemas.compiled 2>/dev/null | grep -aq 'org.gnome.Disks' && echo "OK: esquema GSettings de Discos" || { echo "ERROR: esquema de Discos no compilado"; exit 1; }
-for i in usr/share/icons/hicolor/48x48/apps/gparted.png usr/share/icons/hicolor/scalable/apps/org.gnome.DiskUtility.svg; do
+for i in usr/share/icons/hicolor/48x48/apps/gparted.png usr/share/icons/hicolor/48x48/apps/org.gnome.DiskUtility.png usr/share/icons/hicolor/16x16/apps/org.gnome.DiskUtility.png; do
     unsquashfs -ll "$SQ" 2>/dev/null | grep -q "squashfs-root/$i$" && echo "OK: icono $i" || { echo "ERROR: falta icono $i"; exit 1; }
 done
 IC=$(unsquashfs -cat "$SQ" usr/share/icons/hicolor/icon-theme.cache 2>/dev/null | strings)
 printf '%s\n' "$IC" | grep -q 'gparted' && printf '%s\n' "$IC" | grep -q 'org.gnome.DiskUtility' \
     && echo "OK: caché de iconos de hicolor incluye Discos y GParted" \
     || { echo "ERROR: caché de iconos sin las entradas nuevas"; exit 1; }
+for s in 16 22 24 32 48; do
+    unsquashfs -ll "$SQ" 2>/dev/null | grep -q "squashfs-root/usr/share/icons/hicolor/${s}x${s}/apps/org.gnome.DiskUtility.png$" \
+        || { echo "ERROR: falta icono PNG ${s}x${s} de Discos"; exit 1; }
+done
+echo "OK: iconos PNG de Discos completos (sin depender de SVG)"
+echo "== Pedrozilla =="
+for p in opt/pedrozilla/lanzar.sh opt/pedrozilla/app/pedrozilla/__init__.py usr/local/bin/pedrozilla usr/share/applications/pedrozilla.desktop etc/skel/pedrozilla/lanzar.sh usr/lib/x86_64-linux-gnu/libnss3.so usr/lib/x86_64-linux-gnu/libnspr4.so usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0; do
+    unsquashfs -ll "$SQ" 2>/dev/null | grep -q "squashfs-root/$p" && echo "OK: $p" || { echo "ERROR: falta $p"; exit 1; }
+done
+unsquashfs -cat "$SQ" usr/share/applications/pedrozilla.desktop 2>/dev/null | grep -q '^Exec=/opt/pedrozilla/lanzar.sh' && echo "OK: lanzador de Pedrozilla" || { echo "ERROR: Exec de Pedrozilla"; exit 1; }
+unsquashfs -cat "$SQ" usr/share/applications/pedrozilla.desktop 2>/dev/null | grep -q '^Categories=Network;WebBrowser;' && echo "OK: Pedrozilla en Internet" || { echo "ERROR: categorias de Pedrozilla"; exit 1; }
+unsquashfs -cat "$SQ" usr/share/applications/pedrozilla.desktop 2>/dev/null | grep -q '^Icon=pedrozilla$' && echo "OK: icono de Pedrozilla por nombre" || { echo "ERROR: Icon de Pedrozilla"; exit 1; }
+for s in 16 22 24 32 48; do
+    unsquashfs -ll "$SQ" 2>/dev/null | grep -q "squashfs-root/usr/share/icons/hicolor/${s}x${s}/apps/pedrozilla.png$" \
+        || { echo "ERROR: falta icono PNG ${s}x${s} de Pedrozilla"; exit 1; }
+done
+printf '%s\n' "$IC" | grep -q 'pedrozilla' && echo "OK: caché de iconos incluye Pedrozilla" || { echo "ERROR: caché sin Pedrozilla"; exit 1; }
+if unsquashfs -cat "$SQ" usr/share/applications/pedrozilla.desktop etc/skel/pedrozilla/lanzar.sh opt/pedrozilla/lanzar.sh 2>/dev/null | grep -q 'lucaa'; then
+    echo "ERROR: Pedrozilla tiene una ruta de usuario fija"; exit 1
+else
+    echo "OK: Pedrozilla sin rutas de usuario fijas"
+fi
+unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/opt/pedrozilla/site-packages/PySide6/Qt/libexec/QtWebEngineProcess$' && echo "OK: motor Qt WebEngine" || { echo "ERROR: falta QtWebEngineProcess"; exit 1; }
 
 echo "== Fondos de escritorio =="
 for f in fondo_lucax_azul_4k.png fondo_lucax_verde_4k.png fondo_lucax_amarillo_4k.png; do
