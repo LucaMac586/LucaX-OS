@@ -109,7 +109,24 @@ VirtualBox y su objetivo es **instalar LucaX**.
   `unpackfs` apuntando al archivo real del medio, contraseña de root, greeter
   sin mostrar `luca` y limpieza del usuario Live en el sistema instalado.
 
-## ISO actual
+## ISOs
+
+Revisión recomendada, construida sobre 0.1.21 (la última base que arrancaba bien
+en el equipo de pruebas):
+
+```text
+lucax-0.1.21-fix-amd64.iso
+sha256: f5d3f65e22ebd649b888656088436c2ae80d3c106b34355c76c7085c8b6f6e0e
+volumen: LUCAX_0.1.21
+```
+
+Copia en EPICURO (verificada con `cmp`):
+
+```text
+/media/luca/EPICURO/lucax-0.1.21-fix-amd64.iso
+```
+
+También se conserva la 0.1.23:
 
 ```text
 lucax-0.1.23-amd64.iso
@@ -117,13 +134,22 @@ sha256: 17e03dc90633d5462a3b235040a1ffa2dfa60cce00a4a614074b12f3026d2ad8
 volumen: LUCAX_0.1.23
 ```
 
-Copia en EPICURO (verificada con `cmp`):
+0.1.20 y la 0.1.21 original quedan descartadas; de 0.1.21 solo se conserva la
+revisión con LibreOffice arreglado (ver abajo). No se conservan árboles de
+trabajo: la ISO se reconstruye con `tools/fix-libreoffice-0121.sh`.
+
+## Revisión 0.1.21 con LibreOffice arreglado
+
+Se conserva además `lucax-0.1.21-fix-amd64.iso`, construida **partiendo de la
+ISO 0.1.21** y aplicando solo el arreglo del registro de LibreOffice (se copian
+los `.xcd` a `/etc/libreoffice/registry` y se crea el enlace
+`/usr/lib/libreoffice/share/registry`). El resto de 0.1.21 queda igual.
 
 ```text
-/media/luca/EPICURO/lucax-0.1.23-amd64.iso
+lucax-0.1.21-fix-amd64.iso
+sha256: f5d3f65e22ebd649b888656088436c2ae80d3c106b34355c76c7085c8b6f6e0e
+volumen: LUCAX_0.1.21
 ```
-
-0.1.20 y 0.1.21 quedan descartadas; no se conservan copias de trabajo.
 
 ## Requisito importante en VirtualBox
 
