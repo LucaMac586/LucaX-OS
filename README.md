@@ -51,9 +51,9 @@ Se ha arreglado en esta actualización.
     siendo el antiguo. GTK lo daba por válido (los directorios no cambiaban de
     fecha) y no veía los iconos nuevos. Ahora se regenera el caché de `hicolor`
     con `gtk-update-icon-cache` al construir la ISO.
-- **Tres fondos de escritorio nuevos.** `fondo_lucax_azul_4k.png`,
-  `fondo_lucax_verde_4k.png` y `fondo_lucax_amarillo_4k.png` (3840×2160) se
-  instalan en `/usr/share/backgrounds`, la carpeta que muestra
+- **Tres fondos de escritorio nuevos.** Se han añadido 3 nuevos fondos de
+    escritorio predeterminados para el sistema operativo (3 variaciones de colores:
+    amarillo, azul y verde).
   **Configuración → Escritorio → Fondo**.
 - Se mantiene todo lo de 0.1.19 (LibreOffice, GIMP, red, hora, GRUB, etc.).
 
