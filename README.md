@@ -13,7 +13,7 @@ VirtualBox y su objetivo es **instalar LucaX**.
   ejecutado: `/etc/libreoffice/registry` estaba vacío y el enlace no existía,
   así que LibreOffice abortaba al arrancar **sin mostrar ningún error y sin
   abrir ninguna ventana**. Ahora el registro se copia y el enlace se crea
-  durante la construcción, y el hook `0610-lucax-023.chroot` lo garantiza en
+  durante la construcción, y el hook `0610-lucax-021.chroot` lo garantiza en
   futuras compilaciones. Verificado arrancando `soffice` desde el árbol de la
   ISO.
 
@@ -118,14 +118,6 @@ Copia en EPICURO (verificada con `cmp`):
 
 ```text
 /media/luca/EPICURO/lucax-0.1.21-fix-amd64.iso
-```
-
-También se conserva la 0.1.23:
-
-```text
-lucax-0.1.23-amd64.iso
-sha256: 17e03dc90633d5462a3b235040a1ffa2dfa60cce00a4a614074b12f3026d2ad8
-volumen: LUCAX_0.1.23
 ```
 
 0.1.20 y la 0.1.21 original quedan descartadas; de 0.1.21 solo se conserva la
