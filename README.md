@@ -1,9 +1,9 @@
-# LucaX 0.1.23
+# LucaX 0.1.21 Fix
 
 Distro **Live USB/DVD** basada en Ubuntu 22.04 (Jammy) y XFCE. Se prueba en
 VirtualBox y su objetivo es **instalar LucaX**.
 
-## Cambios de 0.1.23
+## Cambios de 0.1.21 Fix
 
 - **LibreOffice vuelve a abrir (Writer, Calc, Impress, Draw, Math y Base).**
   El paquete `libreoffice-common` guarda sus registros `.xcd` en
@@ -16,14 +16,8 @@ VirtualBox y su objetivo es **instalar LucaX**.
   durante la construcción, y el hook `0610-lucax-023.chroot` lo garantiza en
   futuras compilaciones. Verificado arrancando `soffice` desde el árbol de la
   ISO.
-- **VLC en Aplicaciones → Multimedia.** Se instala VLC 3.0.16 con sus códecs y
-  plugins (FFmpeg, Qt5, salidas de vídeo, VA-API/VDPAU, DVD/Blu-ray, etc.).
-  Iconos PNG en `hicolor` y caché de iconos regenerada para que se vea el icono
-  en el menú. Verificado reproduciendo un WAV con la salida dummy.
-- `verify.sh` comprueba ahora el registro de LibreOffice, el enlace
-  `share/registry` y la presencia de VLC.
 
-## Cambios de 0.1.22
+## Cambios de 0.1.21 Fix
 
 - **Icono de Discos arreglado de verdad.** El caché de iconos ya estaba bien en
   0.1.21, pero el icono de **Discos** era solo SVG
