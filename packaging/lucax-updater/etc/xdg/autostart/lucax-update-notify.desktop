@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=LucaX update notifier
+Comment=Muestra un aviso si hay actualizaciones pendientes
+Exec=/usr/local/bin/lucax-update-notify
+Icon=software-update-available
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=8
+OnlyShowIn=XFCE;

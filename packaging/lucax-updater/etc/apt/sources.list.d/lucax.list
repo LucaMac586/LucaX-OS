@@ -1,0 +1,3 @@
+# Repositorio APT de LucaX (plano, servido desde GitHub).
+# La clave pública está en /usr/share/keyrings/lucax-archive-keyring.gpg.
+deb [signed-by=/usr/share/keyrings/lucax-archive-keyring.gpg] https://raw.githubusercontent.com/LucaMac586/LucaX-OS/main/repo/ ./

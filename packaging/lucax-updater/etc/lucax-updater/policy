@@ -1,0 +1,12 @@
+# Política del actualizador de LucaX
+#
+# ENABLED=1  activa la comprobación periódica.
+# MODE=on-reboot  descarga al detectar novedades y las instala al reiniciar.
+# SCOPE=lucax  solo paquetes de LucaX (lucax-*).
+#       all    incluye también las actualizaciones de Ubuntu/seguridad.
+#
+# Los tiempos (8 min tras arrancar, cada 6 h) están en
+# /etc/systemd/system/lucax-updater-check.timer.
+ENABLED=1
+MODE=on-reboot
+SCOPE=lucax

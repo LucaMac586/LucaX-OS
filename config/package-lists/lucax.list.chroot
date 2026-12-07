@@ -97,6 +97,9 @@ policykit-1-gnome
 vlc
 vlc-l10n
 
+# Actualizaciones de LucaX: avisos de escritorio y repositorio APT
+libnotify-bin
+
 
 # Pedrozilla: los pasos de la guía usan git, venv y estas bibliotecas
 # (el entorno ya viene preinstalado en /opt/pedrozilla)

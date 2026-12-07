@@ -1,0 +1,27 @@
+#!/bin/sh
+# Aviso de actualizaciones pendientes para la sesión del usuario.
+# Se ejecuta al iniciar sesión (autostart) y no hace nada si no hay nada
+# descargado esperando al próximo reinicio.
+set -eu
+
+STATE_DIR=/var/lib/lucax-updater
+PENDING=$STATE_DIR/pending
+
+[ -r "$PENDING" ] || exit 0
+command -v notify-send >/dev/null 2>&1 || exit 0
+
+pkgs=$(sed -n 's/^packages=//p' "$PENDING" 2>/dev/null | head -n1 || true)
+if [ -n "$pkgs" ]; then
+    # Recortar la lista para que la notificación no sea enorme.
+    short=$(printf '%s' "$pkgs" | cut -c1-180)
+    if [ "${#pkgs}" -gt 180 ]; then
+        short="$short..."
+    fi
+    body="Se instalarán al reiniciar el equipo: $short"
+else
+    body="Se instalarán al reiniciar el equipo."
+fi
+
+notify-send -a "Actualizaciones de LucaX" -u normal \
+    -i software-update-available \
+    "Hay una actualización disponible" "$body" >/dev/null 2>&1 || true

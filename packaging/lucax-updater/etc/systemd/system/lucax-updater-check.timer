@@ -1,0 +1,12 @@
+[Unit]
+Description=LucaX: comprobación periódica de actualizaciones
+
+[Timer]
+OnBootSec=8min
+OnUnitActiveSec=6h
+RandomizedDelaySec=20min
+Persistent=true
+Unit=lucax-updater-check.service
+
+[Install]
+WantedBy=timers.target

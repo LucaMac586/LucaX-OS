@@ -1,0 +1,14 @@
+Package: lucax-base
+Version: 0.1.24
+Architecture: all
+Maintainer: LucaX <LucaMac586@users.noreply.github.com>
+Installed-Size: 12
+Depends: lucax-updater (>= 1.0.0)
+Section: metapackages
+Priority: optional
+Homepage: https://github.com/LucaMac586/LucaX-OS
+Description: Metapaquete base de LucaX
+ Identifica la versión instalada de LucaX y mantiene el actualizador del
+ sistema. Las actualizaciones de LucaX se publican como paquetes .deb en su
+ repositorio APT; este metapaquete permite que una nueva versión de la
+ distribución sea visible para apt.

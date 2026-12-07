@@ -117,23 +117,23 @@ ln -sf /lib/systemd/system/graphical.target /etc/systemd/system/default.target
 echo lucax > /etc/hostname
 printf '127.0.0.1\tlocalhost lucax\n' > /etc/hosts
 cat > /etc/issue <<'EOF'
-LucaX 0.1.23 (Jammy) \n \l
+LucaX 0.1.24 (Jammy) \n \l
 
 EOF
 rm -f /etc/os-release
 cat > /etc/os-release <<'EOF'
 NAME="LucaX"
-VERSION="0.1.23 (Jammy)"
+VERSION="0.1.24 (Jammy)"
 ID=lucax
 ID_LIKE=debian
-PRETTY_NAME="LucaX 0.1.23"
-VERSION_ID="0.1.23"
+PRETTY_NAME="LucaX 0.1.24"
+VERSION_ID="0.1.24"
 EOF
 cat > /etc/lsb-release <<'EOF'
 DISTRIB_ID=LucaX
-DISTRIB_RELEASE=0.1.23
+DISTRIB_RELEASE=0.1.24
 DISTRIB_CODENAME=jammy
-DISTRIB_DESCRIPTION="LucaX 0.1.23"
+DISTRIB_DESCRIPTION="LucaX 0.1.24"
 EOF
 cat > /etc/default/grub <<'EOF'
 # If you change this file, run 'update-grub' afterwards to update

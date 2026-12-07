@@ -1,0 +1,238 @@
+#!/bin/sh
+# LucaX updater
+# Política: "Avisar y actualizar al reiniciar"
+#   check  -> comprueba, descarga y deja las actualizaciones pendientes
+#   apply  -> instala lo pendiente (lo llama systemd al arrancar)
+#   status -> muestra el estado actual
+set -eu
+
+POLICY=/etc/lucax-updater/policy
+STATE_DIR=/var/lib/lucax-updater
+PENDING=$STATE_DIR/pending
+AVAILABLE=$STATE_DIR/available
+LOG=$STATE_DIR/updater.log
+LOCK=/run/lock/lucax-updater.lock
+
+APT_OPTS="-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=1"
+
+log() {
+    mkdir -p "$STATE_DIR"
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$LOG"
+}
+
+load_policy() {
+    ENABLED=1
+    MODE=on-reboot
+    SCOPE=lucax
+    if [ -r "$POLICY" ]; then
+        # shellcheck disable=SC1090
+        . "$POLICY"
+    fi
+}
+
+is_live() {
+    # La sesión Live arranca con boot=live/casper o tiene este marcador.
+    if grep -Eq '(boot=live|boot=casper|live-media|toram)' /proc/cmdline 2>/dev/null; then
+        return 0
+    fi
+    if [ -e /run/live/medium ] || [ -e /lib/live/mount/medium ]; then
+        return 0
+    fi
+    return 1
+}
+
+have_network() {
+    getent hosts lucamac586.github.io >/dev/null 2>&1 && return 0
+    getent hosts archive.ubuntu.com >/dev/null 2>&1 && return 0
+    ping -c1 -W2 1.1.1.1 >/dev/null 2>&1 && return 0
+    return 1
+}
+
+ensure_dirs() {
+    mkdir -p "$STATE_DIR"
+    chmod 0755 "$STATE_DIR"
+}
+
+# Envía una notificación a todas las sesiones gráficas activas.
+notify_users() {
+    msg="$1"
+    command -v loginctl >/dev/null 2>&1 || return 0
+    for uid in $(loginctl list-users --no-legend 2>/dev/null | awk '{print $1}' | sort -u); do
+        user=$(id -un "$uid" 2>/dev/null || true)
+        [ -n "$user" ] || continue
+        runtime="/run/user/$uid"
+        [ -S "$runtime/bus" ] || continue
+        if command -v runuser >/dev/null 2>&1; then
+            runuser -u "$user" -- env \
+                DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+                XDG_RUNTIME_DIR="$runtime" \
+                DISPLAY="${DISPLAY:-:0}" \
+                notify-send -a "Actualizaciones de LucaX" -u normal \
+                -i software-update-available \
+                "Hay una actualización disponible" "$msg" >/dev/null 2>&1 || true
+        else
+            sudo -u "$user" env \
+                DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+                XDG_RUNTIME_DIR="$runtime" \
+                DISPLAY="${DISPLAY:-:0}" \
+                notify-send -a "Actualizaciones de LucaX" -u normal \
+                -i software-update-available \
+                "Hay una actualización disponible" "$msg" >/dev/null 2>&1 || true
+        fi
+    done
+}
+
+list_upgrades() {
+    # apt list --upgradable imprime una cabecera "Listing..." que se descarta.
+    if [ "${SCOPE:-lucax}" = "all" ]; then
+        apt list --upgradable 2>/dev/null | awk -F/ 'NR>1 && NF>1 {print $1}' | sort -u
+    else
+        apt list --upgradable 2>/dev/null | awk -F/ 'NR>1 && $1 ~ /^lucax/ {print $1}' | sort -u
+    fi
+}
+
+download_updates() {
+    pkgs="$1"
+    # Descarga primero; la instalación se hace al reiniciar.
+    # shellcheck disable=SC2086
+    DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none \
+        apt-get -y $APT_OPTS --download-only install --only-upgrade $pkgs \
+        >> "$LOG" 2>&1
+}
+
+do_check() {
+    load_policy
+    ensure_dirs
+
+    if [ "$ENABLED" != "1" ]; then
+        log "Comprobación desactivada por política."
+        exit 0
+    fi
+    if is_live; then
+        log "Sesión Live: no se buscan actualizaciones."
+        exit 0
+    fi
+    if ! have_network; then
+        log "Sin red: se omite la comprobación."
+        exit 0
+    fi
+
+    log "Comprobando actualizaciones..."
+    export DEBIAN_FRONTEND=noninteractive
+    export APT_LISTCHANGES_FRONTEND=none
+    # shellcheck disable=SC2086
+    apt-get update $APT_OPTS >> "$LOG" 2>&1 || {
+        log "apt-get update falló (se reintentará en el siguiente ciclo)."
+        exit 0
+    }
+
+    pkgs=$(list_upgrades || true)
+    if [ -z "$pkgs" ]; then
+        rm -f "$PENDING" "$AVAILABLE"
+        log "No hay actualizaciones de LucaX."
+        exit 0
+    fi
+
+    printf '%s\n' "$pkgs" > "$AVAILABLE"
+    log "Actualizaciones disponibles: $(printf '%s' "$pkgs" | tr '\n' ' ')"
+
+    if download_updates "$pkgs"; then
+        {
+            printf 'created=%s\n' "$(date -Iseconds)"
+            printf 'mode=%s\n' "$MODE"
+            printf 'packages=%s\n' "$(printf '%s' "$pkgs" | tr '\n' ' ')"
+        } > "$PENDING"
+        log "Paquetes descargados. Pendientes de instalar al reiniciar."
+        notify_users "Se instalarán al reiniciar el equipo."
+    else
+        log "No se pudieron descargar las actualizaciones."
+        exit 0
+    fi
+}
+
+do_apply() {
+    load_policy
+    ensure_dirs
+
+    if [ "$ENABLED" != "1" ]; then
+        exit 0
+    fi
+    if is_live; then
+        exit 0
+    fi
+    if [ ! -f "$PENDING" ]; then
+        exit 0
+    fi
+
+    pkgs=$(awk -F= '/^packages=/{print substr($0,10)}' "$PENDING" 2>/dev/null || true)
+    if [ -z "$pkgs" ]; then
+        pkgs=$(list_upgrades || true)
+    fi
+    if [ -z "$pkgs" ]; then
+        rm -f "$PENDING" "$AVAILABLE"
+        exit 0
+    fi
+
+    log "Aplicando actualizaciones pendientes al arranque: $pkgs"
+    export DEBIAN_FRONTEND=noninteractive
+    export APT_LISTCHANGES_FRONTEND=none
+
+    # Si los paquetes ya están en la caché, no hace falta red; si falta alguno,
+    # apt lo intentará descargar (con los tiempos de espera configurados).
+    # shellcheck disable=SC2086
+    apt-get -y $APT_OPTS install --only-upgrade $pkgs >> "$LOG" 2>&1 || {
+        log "La instalación falló; se conserva el estado pendiente para el próximo arranque."
+        exit 0
+    }
+
+    rm -f "$PENDING" "$AVAILABLE"
+    log "Actualizaciones aplicadas correctamente."
+}
+
+do_status() {
+    load_policy
+    ensure_dirs
+    echo "ENABLED=$ENABLED"
+    echo "MODE=$MODE"
+    echo "SCOPE=${SCOPE:-lucax}"
+    if [ -r /etc/lucax-version ]; then
+        echo "VERSION=$(cat /etc/lucax-version)"
+    fi
+    echo "LIVE=$(is_live && echo yes || echo no)"
+    if [ -f "$PENDING" ]; then
+        echo "PENDING=yes"
+        cat "$PENDING"
+    else
+        echo "PENDING=no"
+    fi
+    if [ -f "$AVAILABLE" ]; then
+        echo "AVAILABLE_PACKAGES=$(tr '\n' ' ' < "$AVAILABLE")"
+    fi
+}
+
+usage() {
+    echo "Uso: lucax-updater {check|apply|status}" >&2
+    exit 2
+}
+
+cmd=${1:-}
+case "$cmd" in
+    check)
+        mkdir -p /run/lock
+        exec 9>"$LOCK"
+        flock -n 9 || { log "Ya hay otra comprobación en curso."; exit 0; }
+        do_check
+        ;;
+    apply)
+        mkdir -p /run/lock
+        exec 9>"$LOCK"
+        flock -n 9 || exit 0
+        do_apply
+        ;;
+    status)
+        do_status
+        ;;
+    *)
+        usage
+        ;;
+esac

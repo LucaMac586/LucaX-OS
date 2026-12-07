@@ -1,0 +1,42 @@
+Package: lucax-base
+Architecture: all
+Version: 0.1.24
+Priority: optional
+Section: metapackages
+Maintainer: LucaX <LucaMac586@users.noreply.github.com>
+Installed-Size: 12
+Depends: lucax-updater (>= 1.0.0)
+Filename: lucax-base_0.1.24_all.deb
+Size: 1224
+MD5sum: 36b883a569485a94a9f16625d9a2f24f
+SHA1: 7e3ae95e6eb12371980c8570e5668016993cf209
+SHA256: a6a6abf3cd8d3a301e14bb6971d080267eb5e10bcaecf125e1972794865cec85
+SHA512: 08dc9a01b63fc7a7f5539ad087093154dc72990d2d93616940512257163fb09486f8adb2d4160b0690f85e089de4abe76c689f403be783cc66eb395f33b26a77
+Homepage: https://github.com/LucaMac586/LucaX-OS
+Description: Metapaquete base de LucaX
+ Identifica la versión instalada de LucaX y mantiene el actualizador del
+ sistema. Las actualizaciones de LucaX se publican como paquetes .deb en su
+ repositorio APT; este metapaquete permite que una nueva versión de la
+ distribución sea visible para apt.
+
+Package: lucax-updater
+Architecture: all
+Version: 1.0.0
+Priority: optional
+Section: admin
+Maintainer: LucaX <LucaMac586@users.noreply.github.com>
+Installed-Size: 64
+Depends: apt, systemd, libnotify-bin, ca-certificates
+Recommends: xfce4-notifyd
+Filename: lucax-updater_1.0.0_all.deb
+Size: 5866
+MD5sum: 944c5562c3626ebbf7138e7ad800b216
+SHA1: 1e8169aace6be480e1615f19e160b4ee0bcf9b3a
+SHA256: 85dcd52b08d8ada1f18567fe2d9223672165b447a5fa9b9060868d55ea283078
+SHA512: 1c6764be94407069b44717237e35153f36469310f1150d14c8baa870514a0c1e00b81f4c921b0bbd9eb5db347d8e8c23cf6bfbef8a0b3c043d36ab02d6dfa275
+Homepage: https://github.com/LucaMac586/LucaX-OS
+Description: Actualizador de LucaX
+ Comprueba el repositorio APT de LucaX, descarga las actualizaciones y las
+ instala al reiniciar el equipo. Muestra un aviso "Hay una actualización
+ disponible" en la sesión del usuario.
+

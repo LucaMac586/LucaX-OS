@@ -1,0 +1,13 @@
+[Unit]
+Description=LucaX: comprobar actualizaciones
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/run/live/medium
+ConditionPathExists=!/lib/live/mount/medium
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lucax-updater check
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

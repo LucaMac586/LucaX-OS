@@ -1,0 +1,20 @@
+#!/bin/sh
+# LucaX: comprueba que el actualizador y su repositorio estén en la ISO.
+set -e
+
+test -x /usr/local/sbin/lucax-updater
+test -x /usr/local/bin/lucax-update-notify
+test -f /etc/apt/sources.list.d/lucax.list
+test -f /usr/share/keyrings/lucax-archive-keyring.gpg
+test -f /etc/lucax-updater/policy
+test -f /etc/systemd/system/lucax-updater-check.timer
+test -f /etc/systemd/system/lucax-updater-apply.service
+test -f /etc/systemd/system/timers.target.wants/lucax-updater-check.timer
+test -f /etc/systemd/system/multi-user.target.wants/lucax-updater-apply.service
+command -v notify-send >/dev/null 2>&1
+
+# En el Live no se ejecuta (el propio updater detecta la sesión Live), pero el
+# sistema instalado necesita los enlaces de activación. El paquete ya los trae;
+# esto cubre el caso de una instalación por extracción de .deb.
+systemctl enable lucax-updater-check.timer >/dev/null 2>&1 || true
+systemctl enable lucax-updater-apply.service >/dev/null 2>&1 || true

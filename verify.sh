@@ -2,7 +2,7 @@
 # Comprobaciones básicas de la ISO generada (sin contraseñas guardadas).
 set -e
 cd "$(dirname "$0")"
-ISO="${1:-lucax-0.1.23-amd64.iso}"
+ISO="${1:-lucax-0.1.24-amd64.iso}"
 D=/tmp/opencode/lucax-0121-verify
 rm -rf "$D"
 mkdir -p "$D/live"
@@ -193,3 +193,19 @@ if unsquashfs -ll "$SQ" 2>/dev/null | grep -E 'Desktop/lucax-instalador.desktop'
 else
     echo "OK: sin icono del instalador"
 fi
+
+echo "== Actualizaciones de LucaX =="
+check_nonempty etc/apt/sources.list.d/lucax.list 20
+check_nonempty usr/share/keyrings/lucax-archive-keyring.gpg 100
+check_nonempty etc/lucax-updater/policy 20
+check_nonempty usr/local/sbin/lucax-updater 1000
+check_nonempty usr/local/bin/lucax-update-notify 200
+check_nonempty usr/bin/notify-send 1000
+check_nonempty etc/lucax-version 5
+unsquashfs -cat "$SQ" etc/lucax-updater/policy 2>/dev/null | grep -q '^MODE=on-reboot' && echo "OK: política on-reboot" || { echo "ERROR: política incorrecta"; exit 1; }
+unsquashfs -cat "$SQ" etc/lucax-updater/policy 2>/dev/null | grep -q '^SCOPE=lucax' && echo "OK: ámbito lucax" || { echo "ERROR: ámbito incorrecto"; exit 1; }
+unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/etc/systemd/system/timers.target.wants/lucax-updater-check.timer -> ../lucax-updater-check.timer$' && echo "OK: timer activado" || { echo "ERROR: timer no activado"; exit 1; }
+unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/etc/systemd/system/multi-user.target.wants/lucax-updater-apply.service -> ../lucax-updater-apply.service$' && echo "OK: apply activado" || { echo "ERROR: apply no activado"; exit 1; }
+unsquashfs -cat "$SQ" var/lib/dpkg/status 2>/dev/null | grep -q '^Package: lucax-base$' && echo "OK: lucax-base instalado" || { echo "ERROR: falta lucax-base"; exit 1; }
+unsquashfs -cat "$SQ" var/lib/dpkg/status 2>/dev/null | grep -q '^Package: lucax-updater$' && echo "OK: lucax-updater instalado" || { echo "ERROR: falta lucax-updater"; exit 1; }
+unsquashfs -cat "$SQ" etc/os-release 2>/dev/null | grep -q '0.1.24' && echo "OK: versión 0.1.24" || { echo "ERROR: versión visible incorrecta"; exit 1; }

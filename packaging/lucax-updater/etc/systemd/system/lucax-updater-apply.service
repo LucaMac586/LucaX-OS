@@ -1,0 +1,19 @@
+[Unit]
+Description=LucaX: aplicar actualizaciones pendientes al reiniciar
+DefaultDependencies=no
+After=local-fs.target systemd-remount-fs.service
+Before=graphical.target display-manager.service
+ConditionPathExists=/var/lib/lucax-updater/pending
+ConditionPathExists=!/run/live/medium
+ConditionPathExists=!/lib/live/mount/medium
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lucax-updater apply
+TimeoutStartSec=30min
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+[Install]
+WantedBy=multi-user.target

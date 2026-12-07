@@ -1,15 +1,53 @@
-# LucaX 0.1.21 Fix
+# LucaX 0.1.24
 
 Distro **Live USB/DVD** basada en Ubuntu 22.04 (Jammy) y XFCE. Se prueba en
 VirtualBox y su objetivo es **instalar LucaX**.
 
-## Cambios de 0.1.21 Fix
+## Cambios de 0.1.24
+
+- **Actualizaciones sin reinstalar la ISO.** El sistema instalado ya no depende
+  de grabar una ISO nueva para recibir arreglos. LucaX incluye un repositorio
+  APT propio, firmado con GPG, y un actualizador que comprueba si hay paquetes
+  nuevos.
+- **Aviso "Hay una actualización disponible".** El servicio
+  `lucax-updater-check.timer` comprueba al arrancar (unos 8 minutos después) y
+  cada 6 horas. Si hay novedades, las descarga y muestra una notificación en la
+  sesión del usuario. Al iniciar sesión también se muestra el aviso si quedó
+  algo pendiente.
+- **Política `on-reboot`:** las actualizaciones se instalan al reiniciar el
+  equipo, antes de que aparezca el escritorio. Si la instalación falla, el
+  estado pendiente se conserva y se reintenta en el siguiente arranque.
+- **Canal para instalaciones antiguas.** Las 0.1.21, 0.1.22 y 0.1.23 pueden
+  añadir el canal con un único script (`tools/bootstrap-lucax-updates.sh`), sin
+  reinstalar.
+- **Paquetes iniciales:** `lucax-base` 0.1.24 (metapaquete con la versión del
+  sistema) y `lucax-updater` 1.0.0 (comprobador, aviso y servicio systemd).
+  `libnotify-bin` se añade para que `notify-send` exista en la ISO.
+- La versión visible del sistema (`/etc/os-release`, `/etc/lsb-release` y
+  Calamares) pasa a 0.1.24. Se mantiene todo lo de 0.1.23 (LibreOffice, VLC,
+  Pedrozilla, Discos, GIMP y fondos).
+
+## Cambios de 0.1.23
 
 - **LibreOffice vuelve a abrir (Writer, Calc, Impress, Draw, Math y Base).**
-Se ha detectado que ninguna suite de LibreOffice abría una vez se instalaba LucaX.
-Se ha arreglado en esta actualización.
+  El paquete `libreoffice-common` guarda sus registros `.xcd` en
+  `/usr/lib/libreoffice/share/.registry`; su `postinst` los copia a
+  `/etc/libreoffice/registry` y crea el enlace
+  `/usr/lib/libreoffice/share/registry`. En la ISO esas dos cosas no se habían
+  ejecutado: `/etc/libreoffice/registry` estaba vacío y el enlace no existía,
+  así que LibreOffice abortaba al arrancar **sin mostrar ningún error y sin
+  abrir ninguna ventana**. Ahora el registro se copia y el enlace se crea
+  durante la construcción, y el hook `0610-lucax-023.chroot` lo garantiza en
+  futuras compilaciones. Verificado arrancando `soffice` desde el árbol de la
+  ISO.
+- **VLC en Aplicaciones → Multimedia.** Se instala VLC 3.0.16 con sus códecs y
+  plugins (FFmpeg, Qt5, salidas de vídeo, VA-API/VDPAU, DVD/Blu-ray, etc.).
+  Iconos PNG en `hicolor` y caché de iconos regenerada para que se vea el icono
+  en el menú. Verificado reproduciendo un WAV con la salida dummy.
+- `verify.sh` comprueba ahora el registro de LibreOffice, el enlace
+  `share/registry` y la presencia de VLC.
 
-## Cambios de 0.1.21 Fix
+## Cambios de 0.1.22
 
 - **Icono de Discos arreglado de verdad.** El caché de iconos ya estaba bien en
   0.1.21, pero el icono de **Discos** era solo SVG
@@ -51,9 +89,9 @@ Se ha arreglado en esta actualización.
     siendo el antiguo. GTK lo daba por válido (los directorios no cambiaban de
     fecha) y no veía los iconos nuevos. Ahora se regenera el caché de `hicolor`
     con `gtk-update-icon-cache` al construir la ISO.
-- **Tres fondos de escritorio nuevos.** Se han añadido 3 nuevos fondos de
-    escritorio predeterminados para el sistema operativo (3 variaciones de colores:
-    amarillo, azul y verde).
+- **Tres fondos de escritorio nuevos.** `fondo_lucax_azul_4k.png`,
+  `fondo_lucax_verde_4k.png` y `fondo_lucax_amarillo_4k.png` (3840×2160) se
+  instalan en `/usr/share/backgrounds`, la carpeta que muestra
   **Configuración → Escritorio → Fondo**.
 - Se mantiene todo lo de 0.1.19 (LibreOffice, GIMP, red, hora, GRUB, etc.).
 
@@ -95,26 +133,106 @@ Se ha arreglado en esta actualización.
   `unpackfs` apuntando al archivo real del medio, contraseña de root, greeter
   sin mostrar `luca` y limpieza del usuario Live en el sistema instalado.
 
+## Actualizaciones de LucaX
+
+La ISO sirve para instalar. Los arreglos posteriores llegan como paquetes `.deb`
+desde el repositorio APT de LucaX, sin volver a grabar ni reinstalar.
+
+### En una instalación 0.1.24 o posterior
+
+Ya viene configurado. El flujo es:
+
+1. `lucax-updater-check.timer` comprueba el repositorio 8 minutos después de
+   arrancar y luego cada 6 horas.
+2. Si hay paquetes `lucax-*` nuevos, los descarga y escribe el estado en
+   `/var/lib/lucax-updater/pending`.
+3. Se muestra la notificación **"Hay una actualización disponible"**.
+4. Al reiniciar, `lucax-updater-apply.service` instala lo pendiente antes de
+   que arranque el escritorio. Si falla, se reintenta en el próximo arranque.
+
+### En una instalación anterior (0.1.21, 0.1.22 o 0.1.23)
+
+Solo hace falta ejecutar una vez el bootstrap:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/LucaMac586/LucaX-OS/main/tools/bootstrap-lucax-updates.sh
+sudo sh bootstrap-lucax-updates.sh
+```
+
+El script descarga la clave pública, comprueba su fingerprint, añade
+`/etc/apt/sources.list.d/lucax.list`, instala `lucax-base` y `lucax-updater`
+(con `libnotify-bin` si falta) y activa el timer.
+
+### Comandos útiles
+
+```sh
+lucax-updater status                       # estado y paquetes pendientes
+sudo lucax-updater check                   # comprobar ahora
+sudo lucax-updater apply                   # instalar lo pendiente ahora
+sudo systemctl start lucax-updater-check.timer
+cat /var/lib/lucax-updater/updater.log     # registro
+```
+
+### Política
+
+`/etc/lucax-updater/policy`:
+
+```sh
+ENABLED=1
+MODE=on-reboot       # descarga al detectar y aplica al reiniciar
+SCOPE=lucax          # solo paquetes lucax-*; "all" incluye Ubuntu/seguridad
+```
+
+### Publicar una actualización
+
+1. Cambia el código o los archivos del paquete.
+2. Sube la versión en `packaging/lucax-*/DEBIAN/control` (por ejemplo,
+   `lucax-base` de 0.1.24 a 0.1.25).
+3. Ejecuta `tools/build-lucax-repo.sh`. Regenera `repo/` y lo firma con la clave
+   privada local (`.lucax-repo-gnupg`, nunca se publica).
+4. Haz commit de `repo/` y súbelo a `main`. Los sistemas instalados lo verán en
+   la siguiente comprobación.
+
+El repositorio se sirve desde `https://raw.githubusercontent.com/LucaMac586/LucaX-OS/main/repo/`
+y se verifica con `/usr/share/keyrings/lucax-archive-keyring.gpg`. No se usa
+`[trusted=yes]`.
+
 ## ISOs
 
-Revisión recomendada, construida sobre 0.1.21 (la última base que arrancaba bien
-en el equipo de pruebas):
+Revisión recomendada, con canal de actualizaciones:
 
 ```text
+lucax-0.1.24-amd64.iso
+sha256: 850c94ecdfceac501a87f40c04fc4d6de0fe43ad77375847c80b32a2219d46ea
+bytes:  1886568448
+volumen: LUCAX_0.1.24
+```
+
+Está construida partiendo de la 0.1.23 e inyecta `lucax-base` 0.1.24,
+`lucax-updater` 1.0.0 y `libnotify-bin` (ver `tools/make-iso-024.sh`). Tras
+instalarla, el sistema comprueba el repositorio, avisa con **"Hay una
+actualización disponible"** y aplica lo descargado al reiniciar.
+
+Las instalaciones 0.1.21, 0.1.22 y 0.1.23 pueden añadir el mismo canal sin
+reinstalar ejecutando una vez `tools/bootstrap-lucax-updates.sh` (ver
+*Actualizaciones de LucaX*).
+
+Se conservan además:
+
+```text
+lucax-0.1.23-amd64.iso
+sha256: 17e03dc90633d5462a3b235040a1ffa2dfa60cce00a4a614074b12f3026d2ad8
+volumen: LUCAX_0.1.23
+
 lucax-0.1.21-fix-amd64.iso
 sha256: f5d3f65e22ebd649b888656088436c2ae80d3c106b34355c76c7085c8b6f6e0e
 volumen: LUCAX_0.1.21
 ```
 
-Copia en EPICURO (verificada con `cmp`):
-
-```text
-/media/luca/EPICURO/lucax-0.1.21-fix-amd64.iso
-```
-
 0.1.20 y la 0.1.21 original quedan descartadas; de 0.1.21 solo se conserva la
 revisión con LibreOffice arreglado (ver abajo). No se conservan árboles de
-trabajo: la ISO se reconstruye con `tools/fix-libreoffice-0121.sh`.
+trabajo de 0.1.24: la ISO se reconstruye con `tools/make-iso-024.sh` a partir
+de `lucax-0.1.23-amd64.iso`.
 
 ## Revisión 0.1.21 con LibreOffice arreglado
 
@@ -203,13 +321,42 @@ disco, el primer paso no deja avanzar.
   **Discos** del menú Sistema.
 - `config/hooks/0600-lucax-014.chroot`: elimina `calamares.desktop` y
   `xfce4-web-browser.desktop`.
+- `packaging/lucax-updater/`: fuente del paquete del actualizador (script,
+  política, unidades systemd, aviso y clave pública del repositorio).
+- `packaging/lucax-base/`: metapaquete con `/etc/lucax-version`.
+- `repo/`: repositorio APT plano (`Packages`, `Release`, `InRelease` y `.deb`).
+- `tools/build-lucax-repo.sh`: construye y firma los paquetes y el repositorio.
+- `tools/bootstrap-lucax-updates.sh`: añade el canal a instalaciones antiguas.
+- `tools/make-iso-024.sh`: construye la ISO 0.1.24 desde la 0.1.23.
+- `config/packages.chroot/lucax-*.deb`: paquetes que live-build instala en la
+  ISO.
+- `config/hooks/0620-lucax-updater.chroot`: verifica el actualizador en la ISO.
 
 ## Construir y verificar
 
+Repositorio de actualizaciones (necesita la clave de firma local):
+
 ```sh
 cd lucax
+tools/build-lucax-repo.sh
+```
+
+ISO 0.1.24 partiendo de la 0.1.23 (sin sudo):
+
+```sh
+tools/make-iso-024.sh
+./verify.sh lucax-0.1.24-amd64.iso
+```
+
+`make-iso-024.sh` usa los `.deb` ya versionados en `repo/` (así no hace falta
+la clave privada para reconstruir la ISO) y descarga `libnotify-bin` de Ubuntu
+22.04. Necesita `lucax-0.1.23-amd64.iso` en el directorio del proyecto. Para
+regenerar antes el repositorio, ejecuta `REFRESH_REPO=1 tools/make-iso-024.sh`.
+
+La ISO también se puede reconstruir con live-build:
+
+```sh
 ./build.sh
-./verify.sh
 ```
 
 ## Seguridad
