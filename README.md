@@ -6,16 +6,8 @@ VirtualBox y su objetivo es **instalar LucaX**.
 ## Cambios de 0.1.21 Fix
 
 - **LibreOffice vuelve a abrir (Writer, Calc, Impress, Draw, Math y Base).**
-  El paquete `libreoffice-common` guarda sus registros `.xcd` en
-  `/usr/lib/libreoffice/share/.registry`; su `postinst` los copia a
-  `/etc/libreoffice/registry` y crea el enlace
-  `/usr/lib/libreoffice/share/registry`. En la ISO esas dos cosas no se habían
-  ejecutado: `/etc/libreoffice/registry` estaba vacío y el enlace no existía,
-  así que LibreOffice abortaba al arrancar **sin mostrar ningún error y sin
-  abrir ninguna ventana**. Ahora el registro se copia y el enlace se crea
-  durante la construcción, y el hook `0610-lucax-021.chroot` lo garantiza en
-  futuras compilaciones. Verificado arrancando `soffice` desde el árbol de la
-  ISO.
+Se ha detectado que ninguna suite de LibreOffice abría una vez se instalaba LucaX.
+Se ha arreglado en esta actualización.
 
 ## Cambios de 0.1.21 Fix
 
