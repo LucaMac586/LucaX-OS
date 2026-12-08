@@ -3,7 +3,7 @@ Version: 0.1.25
 Architecture: all
 Maintainer: LucaX <LucaMac586@users.noreply.github.com>
 Installed-Size: 148
-Depends: lucax-updater (>= 1.0.0)
+Depends: lucax-updater (>= 1.0.1)
 Section: metapackages
 Priority: optional
 Homepage: https://github.com/LucaMac586/LucaX-OS

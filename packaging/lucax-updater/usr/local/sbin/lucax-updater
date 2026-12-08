@@ -8,6 +8,7 @@ set -eu
 
 POLICY=/etc/lucax-updater/policy
 STATE_DIR=/var/lib/lucax-updater
+CACHE=$STATE_DIR/debs
 PENDING=$STATE_DIR/pending
 AVAILABLE=$STATE_DIR/available
 LOG=$STATE_DIR/updater.log
@@ -94,10 +95,62 @@ list_upgrades() {
 download_updates() {
     pkgs="$1"
     # Descarga primero; la instalación se hace al reiniciar.
+    #
+    # Se usa `apt-get download`, que no resuelve el árbol de dependencias. La
+    # ISO 0.1.23/0.1.24 se construyó extrayendo los .deb de VLC, así que algunas
+    # librerías están en disco pero no en /var/lib/dpkg/status. Con
+    # `apt-get install --only-upgrade` apt se niega a continuar por esas
+    # dependencias incompletas; `download` solo baja el paquete pedido.
+    rm -rf "$CACHE"
+    mkdir -p "$CACHE"
+    for p in $pkgs; do
+        # shellcheck disable=SC2086
+        ( cd "$CACHE" && DEBIAN_FRONTEND=noninteractive \
+            apt-get $APT_OPTS download "$p" ) >> "$LOG" 2>&1 || return 1
+    done
+    return 0
+}
+
+# Instala con dpkg los .deb descargados. dpkg solo comprueba las dependencias
+# de los paquetes que se instalan (lucax-base -> lucax-updater), no el estado
+# global del sistema, así que funciona aunque falten entradas antiguas.
+install_packages() {
+    pkgs="$1"
+    [ -n "$(ls "$CACHE"/*.deb 2>/dev/null)" ] || return 1
+    for p in $pkgs; do
+        found=0
+        for d in "$CACHE"/*.deb; do
+            if [ "$(dpkg-deb -f "$d" Package 2>/dev/null)" = "$p" ]; then
+                found=1
+                break
+            fi
+        done
+        [ "$found" = 1 ] || return 1
+    done
+
+    DEBIAN_FRONTEND=noninteractive
+    export DEBIAN_FRONTEND
+
+    # Desempaquetar todo primero permite que un paquete dependa de otro del
+    # mismo lote (lucax-base necesita la versión nueva de lucax-updater).
     # shellcheck disable=SC2086
-    DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none \
-        apt-get -y $APT_OPTS --download-only install --only-upgrade $pkgs \
-        >> "$LOG" 2>&1
+    dpkg --force-confdef --force-confold --unpack "$CACHE"/*.deb \
+        >> "$LOG" 2>&1 || return 1
+
+    updater=""
+    rest=""
+    for d in "$CACHE"/*.deb; do
+        n=$(dpkg-deb -f "$d" Package 2>/dev/null) || continue
+        if [ "$n" = "lucax-updater" ]; then
+            updater="$updater $n"
+        else
+            rest="$rest $n"
+        fi
+    done
+    # shellcheck disable=SC2086
+    dpkg --force-confdef --force-confold --configure $updater $rest \
+        >> "$LOG" 2>&1 || return 1
+    return 0
 }
 
 do_check() {
@@ -173,19 +226,39 @@ do_apply() {
         exit 0
     fi
 
+    # dpkg reemplaza /usr/local/sbin/lucax-updater mientras este script sigue
+    # leyéndose. Para que eso no rompa la ejecución, el trabajo real se hace
+    # desde una copia en el directorio de estado.
+    if [ "${LUCAX_UPDATER_INNER:-0}" != "1" ]; then
+        runner="$STATE_DIR/apply-run.sh"
+        if cp -f "$0" "$runner" 2>/dev/null || \
+           cp -f /usr/local/sbin/lucax-updater "$runner" 2>/dev/null; then
+            chmod 0700 "$runner" 2>/dev/null || true
+            LUCAX_UPDATER_INNER=1 exec /bin/sh "$runner" apply-inner
+        fi
+        log "No se pudo preparar el instalador; se reintentará al arrancar."
+        exit 0
+    fi
+
     log "Aplicando actualizaciones pendientes al arranque: $pkgs"
     export DEBIAN_FRONTEND=noninteractive
     export APT_LISTCHANGES_FRONTEND=none
 
-    # Si los paquetes ya están en la caché, no hace falta red; si falta alguno,
-    # apt lo intentará descargar (con los tiempos de espera configurados).
-    # shellcheck disable=SC2086
-    apt-get -y $APT_OPTS install --only-upgrade $pkgs >> "$LOG" 2>&1 || {
+    if [ -z "$(ls "$CACHE"/*.deb 2>/dev/null)" ]; then
+        log "La caché está vacía; se vuelven a descargar los paquetes."
+        download_updates "$pkgs" || {
+            log "No se pudieron descargar; se conserva el estado pendiente."
+            exit 0
+        }
+    fi
+
+    if ! install_packages "$pkgs"; then
         log "La instalación falló; se conserva el estado pendiente para el próximo arranque."
         exit 0
-    }
+    fi
 
     rm -f "$PENDING" "$AVAILABLE"
+    rm -rf "$CACHE" "$STATE_DIR/apply-run.sh"
     log "Actualizaciones aplicadas correctamente."
 }
 
@@ -227,6 +300,11 @@ case "$cmd" in
         mkdir -p /run/lock
         exec 9>"$LOCK"
         flock -n 9 || exit 0
+        do_apply
+        ;;
+    apply-inner)
+        # Invocación interna desde la copia que sobrevive a la actualización
+        # del propio lucax-updater (heredó el bloqueo del proceso exterior).
         do_apply
         ;;
     status)

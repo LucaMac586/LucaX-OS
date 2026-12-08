@@ -1,8 +1,8 @@
 Package: lucax-updater
-Version: 1.0.0
+Version: 1.0.1
 Architecture: all
 Maintainer: LucaX <LucaMac586@users.noreply.github.com>
-Installed-Size: 64
+Installed-Size: 68
 Depends: apt, systemd, libnotify-bin, ca-certificates
 Recommends: xfce4-notifyd
 Section: admin

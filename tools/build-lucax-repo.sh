@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-UPDATER_VERSION=1.0.0
+UPDATER_VERSION=$(sed -n 's/^Version: //p' packaging/lucax-updater/DEBIAN/control)
 BASE_VERSION=$(cat packaging/lucax-base/etc/lucax-version)
 REPO=repo
 export GNUPGHOME="${GNUPGHOME:-$PWD/.lucax-repo-gnupg}"
@@ -19,17 +19,26 @@ done
 KEYID=$(gpg --batch --list-secret-keys --with-colons 2>/dev/null | awk -F: '/^fpr:/{print $10; exit}')
 [ -n "$KEYID" ] || { echo "No hay clave secreta en $GNUPGHOME"; exit 1; }
 
+# dpkg-deb no genera md5sums por sí solo. Sin ese fichero `dpkg --audit`
+# pide reinstalar el paquete, así que se calcula a partir de los ficheros.
+add_md5sums() {
+    ( cd "$1" && find . -path ./DEBIAN -prune -o -type f -print0 |
+        sort -z | xargs -0 md5sum | sed 's|  \./|  |' > DEBIAN/md5sums )
+}
+
 echo "== Limpiando =="
 rm -rf work/pkg "$REPO"
 mkdir -p work/pkg "$REPO"
 
 echo "== Construyendo lucax-updater $UPDATER_VERSION =="
 cp -a packaging/lucax-updater work/pkg/lucax-updater
+add_md5sums work/pkg/lucax-updater
 dpkg-deb --build --root-owner-group work/pkg/lucax-updater \
     "$REPO/lucax-updater_${UPDATER_VERSION}_all.deb"
 
 echo "== Construyendo lucax-base $BASE_VERSION =="
 cp -a packaging/lucax-base work/pkg/lucax-base
+add_md5sums work/pkg/lucax-base
 dpkg-deb --build --root-owner-group work/pkg/lucax-base \
     "$REPO/lucax-base_${BASE_VERSION}_all.deb"
 

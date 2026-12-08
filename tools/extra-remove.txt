@@ -1,0 +1,4 @@
+# Paquetes que se retiran del sistema instalado porque dependen de
+# libsmbclient, que la ISO 0.1.24 nunca registró y cuya versión de security ya
+# no está disponible. Es un plugin opcional de VLC (compartir por SMB).
+vlc-plugin-samba=3.0.16-1build7

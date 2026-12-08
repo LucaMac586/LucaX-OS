@@ -1,0 +1,36 @@
+# Dependencias que la ISO 0.1.24 dejó en disco sin registrar en dpkg (se
+# extrajeron los .deb de VLC a mano). Versiones fijadas a las de jammy para que
+# el estado reparado coincida con los ficheros instalados.
+#
+# Uso: tools/make-iso-025.sh las descarga con `apt-get download paquete=versión`.
+fonts-freefont-ttf=20120503-10build1
+libaa1=1.4p5-50build1
+libarchive13=3.6.0-1ubuntu1.9
+libavc1394-0=0.5.4-5build2
+libcaca0=0.99.beta19-2.2ubuntu4.2
+libgles2=1.4.0-1
+libgpm2=1.20.7-10build1
+libidn12=1.38-4ubuntu1.1
+libmp3lame0=3.100-3build2
+libmpg123-0=1.29.3-1ubuntu0.1
+libmtp9=1.1.19-1build1
+libmtp-common=1.1.19-1build1
+libnfs13=4.0.0-1ubuntu0.2
+libnuma1=2.0.14-3ubuntu2
+libopenjp2-7=2.4.0-6ubuntu0.5
+libraw1394-11=2.1.2-2build2
+libsamplerate0=0.2.2-1build1
+libsecret-1-0=0.20.5-2
+libsecret-common=0.20.5-2
+libshout3=2.4.5-1build3
+libsodium23=1.0.18-1ubuntu0.22.04.1
+libsoxr0=0.1.3-4build2
+libspeex1=1.2~rc1.2-1.1ubuntu3.1
+libspeexdsp1=1.2~rc1.2-1.1ubuntu3.1
+libtheora0=1.1.1+dfsg.1-15ubuntu4
+libtwolame0=0.4.0-2build2
+libusb-1.0-0=2:1.0.25-1ubuntu2
+libvpx7=1.11.0-2ubuntu2.5
+libvulkan1=1.3.204.1-2
+libwebpmux3=1.2.2-2ubuntu0.22.04.2
+libxcb-xv0=1.14-3ubuntu3

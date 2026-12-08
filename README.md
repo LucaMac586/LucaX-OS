@@ -1,7 +1,36 @@
-# LucaX 0.1.24
+# LucaX 0.1.25
 
 Distro **Live USB/DVD** basada en Ubuntu 22.04 (Jammy) y XFCE. Se prueba en
 VirtualBox y su objetivo es **instalar LucaX**.
+
+## Cambios de 0.1.25
+
+- **Icono de notificaciones arreglado.** El plugin de notificaciones de XFCE
+  pide `notification-symbolic` y `notification-new-symbolic`. En LucaX el tema
+  `elementary-xfce-dark` solo los tenía en SVG y el sistema no incluye el
+  *loader* SVG de gdk-pixbuf, así que GTK no podía pintarlos y mostraba el icono
+  rojo `image-missing`. Ahora `hicolor` incluye esos cuatro iconos (normal, con
+  aviso, silenciado y silenciado con aviso) en PNG de 16, 22, 24, 32, 48 y
+  64 px, y la caché de `hicolor` se regenera. El arreglo no depende del tema ni
+  del cargador SVG. Comprobado con el resolvedor de iconos de GTK sin loader
+  SVG con los temas `elementary-xfce-dark`, `Adwaita` y `Greybird`.
+- **Estado de dpkg reparado.** La ISO 0.1.24 se construyó extrayendo los `.deb`
+  de VLC sin dpkg, así que varias librerías estaban en disco pero no en
+  `/var/lib/dpkg/status`. Eso hacía que `apt-get` respondiera "Dependencias
+  incumplidas" al intentar actualizar. La 0.1.25 registra esos paquetes, añade
+  sus ficheros `.list`/`.md5sums` y retira `vlc-plugin-samba` (dependía de
+  `libsmbclient`, no instalable). `apt-get check` y `dpkg --audit` quedan
+  limpios. El actualizador 1.0.1 instala con `dpkg` directamente, sin resolver
+  el árbol de dependencias de todo el sistema.
+- **Pedrozilla ya no forma parte de LucaX.** La actualización `lucax-base`
+  0.1.25 elimina `/opt/pedrozilla`, el lanzador, la entrada de menú, los iconos
+  y la copia de `/etc/skel` (también en las cuentas ya creadas). La ISO 0.1.25
+  se construye sin Pedrozilla.
+- **Actualización publicada en el canal existente.** Las instalaciones 0.1.24
+  reciben `lucax-base` 0.1.25 con el flujo habitual: aviso, descarga y
+  aplicación al reiniciar. Las 0.1.21–0.1.23 pueden seguir usando el bootstrap.
+- Se mantiene todo lo de 0.1.24 (actualizador, aviso, política `on-reboot`) y de
+  versiones anteriores (LibreOffice, VLC, Discos, GIMP, fondos).
 
 ## Cambios de 0.1.24
 
@@ -163,6 +192,23 @@ El script descarga la clave pública, comprueba su fingerprint, añade
 `/etc/apt/sources.list.d/lucax.list`, instala `lucax-base` y `lucax-updater`
 (con `libnotify-bin` si falta) y activa el timer.
 
+### Si tu instalación es 0.1.24
+
+La 0.1.24 trae el actualizador 1.0.0, que intenta actualizar con
+`apt-get install --only-upgrade` y falla por el estado incompleto de dpkg
+("Dependencias incumplidas"). La forma más sencilla es instalar la ISO 0.1.25.
+Sin reinstalar, ejecuta una vez:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/LucaMac586/LucaX-OS/main/repo/lucax-updater_1.0.1_all.deb
+sudo dpkg -i lucax-updater_1.0.1_all.deb
+sudo lucax-updater check
+```
+
+El primer comando instala el actualizador nuevo (solo comprueba sus propias
+dependencias), `check` descarga `lucax-base` 0.1.25 y el reinicio aplica la
+actualización. La ISO 0.1.25 ya incluye el estado de dpkg reparado.
+
 ### Comandos útiles
 
 ```sh
@@ -202,24 +248,32 @@ y se verifica con `/usr/share/keyrings/lucax-archive-keyring.gpg`. No se usa
 Revisión recomendada, con canal de actualizaciones:
 
 ```text
-lucax-0.1.24-amd64.iso
-sha256: 850c94ecdfceac501a87f40c04fc4d6de0fe43ad77375847c80b32a2219d46ea
-bytes:  1886568448
-volumen: LUCAX_0.1.24
+lucax-0.1.25-amd64.iso
+sha256: 2c7580388d417789c598a9d67fd72b2d361bfbc4b5f1033b4942726da5a2da62
+bytes:  1721303040
+volumen: LUCAX_0.1.25
 ```
 
-Está construida partiendo de la 0.1.23 e inyecta `lucax-base` 0.1.24,
-`lucax-updater` 1.0.0 y `libnotify-bin` (ver `tools/make-iso-024.sh`). Tras
+Está construida partiendo de la 0.1.24 e inyecta `lucax-base` 0.1.25 y
+`lucax-updater` 1.0.1 (ver `tools/make-iso-025.sh`). Además repara el estado de
+dpkg de la 0.1.24: registra las librerías de VLC que se habían extraído sin
+dpkg y retira `vlc-plugin-samba` (su dependencia `libsmbclient` no está
+disponible). Con eso `apt-get check` y `dpkg --audit` quedan limpios. Tras
 instalarla, el sistema comprueba el repositorio, avisa con **"Hay una
 actualización disponible"** y aplica lo descargado al reiniciar.
 
 Las instalaciones 0.1.21, 0.1.22 y 0.1.23 pueden añadir el mismo canal sin
 reinstalar ejecutando una vez `tools/bootstrap-lucax-updates.sh` (ver
-*Actualizaciones de LucaX*).
+*Actualizaciones de LucaX*). La 0.1.24 ya lo trae, pero necesita descargar a
+mano `lucax-updater` 1.0.1 la primera vez (ver más abajo).
 
 Se conservan además:
 
 ```text
+lucax-0.1.24-amd64.iso
+sha256: 850c94ecdfceac501a87f40c04fc4d6de0fe43ad77375847c80b32a2219d46ea
+volumen: LUCAX_0.1.24
+
 lucax-0.1.23-amd64.iso
 sha256: 17e03dc90633d5462a3b235040a1ffa2dfa60cce00a4a614074b12f3026d2ad8
 volumen: LUCAX_0.1.23
@@ -231,8 +285,8 @@ volumen: LUCAX_0.1.21
 
 0.1.20 y la 0.1.21 original quedan descartadas; de 0.1.21 solo se conserva la
 revisión con LibreOffice arreglado (ver abajo). No se conservan árboles de
-trabajo de 0.1.24: la ISO se reconstruye con `tools/make-iso-024.sh` a partir
-de `lucax-0.1.23-amd64.iso`.
+trabajo de 0.1.25: la ISO se reconstruye con `tools/make-iso-025.sh` a partir
+de `lucax-0.1.24-amd64.iso`.
 
 ## Revisión 0.1.21 con LibreOffice arreglado
 
@@ -327,7 +381,7 @@ disco, el primer paso no deja avanzar.
 - `repo/`: repositorio APT plano (`Packages`, `Release`, `InRelease` y `.deb`).
 - `tools/build-lucax-repo.sh`: construye y firma los paquetes y el repositorio.
 - `tools/bootstrap-lucax-updates.sh`: añade el canal a instalaciones antiguas.
-- `tools/make-iso-024.sh`: construye la ISO 0.1.24 desde la 0.1.23.
+- `tools/make-iso-025.sh`: construye la ISO 0.1.25 desde la 0.1.24.
 - `config/packages.chroot/lucax-*.deb`: paquetes que live-build instala en la
   ISO.
 - `config/hooks/0620-lucax-updater.chroot`: verifica el actualizador en la ISO.
@@ -341,17 +395,17 @@ cd lucax
 tools/build-lucax-repo.sh
 ```
 
-ISO 0.1.24 partiendo de la 0.1.23 (sin sudo):
+ISO 0.1.25 partiendo de la 0.1.24 (sin sudo):
 
 ```sh
-tools/make-iso-024.sh
-./verify.sh lucax-0.1.24-amd64.iso
+tools/make-iso-025.sh
+./verify.sh lucax-0.1.25-amd64.iso
 ```
 
-`make-iso-024.sh` usa los `.deb` ya versionados en `repo/` (así no hace falta
-la clave privada para reconstruir la ISO) y descarga `libnotify-bin` de Ubuntu
-22.04. Necesita `lucax-0.1.23-amd64.iso` en el directorio del proyecto. Para
-regenerar antes el repositorio, ejecuta `REFRESH_REPO=1 tools/make-iso-024.sh`.
+`make-iso-025.sh` usa los `.deb` ya versionados en `repo/` (así no hace falta
+la clave privada para reconstruir la ISO). Necesita `lucax-0.1.24-amd64.iso` en
+el directorio del proyecto. Para regenerar antes el repositorio, ejecuta
+`REFRESH_REPO=1 tools/make-iso-025.sh`.
 
 La ISO también se puede reconstruir con live-build:
 
