@@ -1,0 +1,39 @@
+#!/bin/sh
+# Ajustes de la actualización 0.1.25:
+#  - retira Pedrozilla (ya no forma parte de LucaX)
+#  - añade iconos PNG de notificación a hicolor y refresca su caché
+set -eu
+
+ROOT="${LUCAX_ROOT:-}"
+
+# Pedrozilla: aplicación, lanzador, entrada de menú e iconos.
+rm -rf "$ROOT/opt/pedrozilla" \
+       "$ROOT/usr/local/bin/pedrozilla" \
+       "$ROOT/usr/share/applications/pedrozilla.desktop" \
+       "$ROOT/etc/skel/pedrozilla"
+for size in 16x16 22x22 24x24 32x32 48x48 64x64 128x128 256x256; do
+    rm -f "$ROOT/usr/share/icons/hicolor/$size/apps/pedrozilla.png"
+done
+
+# Copias creadas desde /etc/skel en cuentas ya existentes. Solo se borra la
+# carpeta si es exactamente el lanzador de Pedrozilla, nunca datos del usuario.
+for home in "$ROOT"/home/*; do
+    [ -d "$home" ] || continue
+    if [ -f "$home/pedrozilla/lanzar.sh" ] && \
+       [ "$(find "$home/pedrozilla" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1 ]; then
+        rm -rf "$home/pedrozilla"
+    fi
+    rm -f "$home/.local/share/applications/pedrozilla.desktop"
+done
+
+if [ -z "$ROOT" ] && command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+fi
+
+# Los iconos nuevos son PNG para no depender del cargador SVG. La caché de
+# hicolor debe regenerarse; si no, GTK sigue usando la lista anterior.
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -f -t "$ROOT/usr/share/icons/hicolor" >/dev/null 2>&1 || true
+fi
+
+exit 0

@@ -2,7 +2,7 @@
 # Comprobaciones básicas de la ISO generada (sin contraseñas guardadas).
 set -e
 cd "$(dirname "$0")"
-ISO="${1:-lucax-0.1.24-amd64.iso}"
+ISO="${1:-lucax-0.1.25-amd64.iso}"
 D=/tmp/opencode/lucax-0121-verify
 rm -rf "$D"
 mkdir -p "$D/live"
@@ -118,24 +118,30 @@ for s in 16 22 24 32 48; do
         || { echo "ERROR: falta icono PNG ${s}x${s} de Discos"; exit 1; }
 done
 echo "OK: iconos PNG de Discos completos (sin depender de SVG)"
-echo "== Pedrozilla =="
-for p in opt/pedrozilla/lanzar.sh opt/pedrozilla/app/pedrozilla/__init__.py usr/local/bin/pedrozilla usr/share/applications/pedrozilla.desktop etc/skel/pedrozilla/lanzar.sh usr/lib/x86_64-linux-gnu/libnss3.so usr/lib/x86_64-linux-gnu/libnspr4.so usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0; do
-    unsquashfs -ll "$SQ" 2>/dev/null | grep -q "squashfs-root/$p" && echo "OK: $p" || { echo "ERROR: falta $p"; exit 1; }
+echo "== Pedrozilla retirado =="
+for p in opt/pedrozilla usr/local/bin/pedrozilla usr/share/applications/pedrozilla.desktop etc/skel/pedrozilla; do
+    if unsquashfs -ll "$SQ" 2>/dev/null | grep -q "squashfs-root/$p"; then
+        echo "ERROR: sigue presente $p"; exit 1
+    else
+        echo "OK: sin $p"
+    fi
 done
-unsquashfs -cat "$SQ" usr/share/applications/pedrozilla.desktop 2>/dev/null | grep -q '^Exec=/opt/pedrozilla/lanzar.sh' && echo "OK: lanzador de Pedrozilla" || { echo "ERROR: Exec de Pedrozilla"; exit 1; }
-unsquashfs -cat "$SQ" usr/share/applications/pedrozilla.desktop 2>/dev/null | grep -q '^Categories=Network;WebBrowser;' && echo "OK: Pedrozilla en Internet" || { echo "ERROR: categorias de Pedrozilla"; exit 1; }
-unsquashfs -cat "$SQ" usr/share/applications/pedrozilla.desktop 2>/dev/null | grep -q '^Icon=pedrozilla$' && echo "OK: icono de Pedrozilla por nombre" || { echo "ERROR: Icon de Pedrozilla"; exit 1; }
-for s in 16 22 24 32 48; do
-    unsquashfs -ll "$SQ" 2>/dev/null | grep -q "squashfs-root/usr/share/icons/hicolor/${s}x${s}/apps/pedrozilla.png$" \
-        || { echo "ERROR: falta icono PNG ${s}x${s} de Pedrozilla"; exit 1; }
-done
-printf '%s\n' "$IC" | grep -q 'pedrozilla' && echo "OK: caché de iconos incluye Pedrozilla" || { echo "ERROR: caché sin Pedrozilla"; exit 1; }
-if unsquashfs -cat "$SQ" usr/share/applications/pedrozilla.desktop etc/skel/pedrozilla/lanzar.sh opt/pedrozilla/lanzar.sh 2>/dev/null | grep -q 'lucaa'; then
-    echo "ERROR: Pedrozilla tiene una ruta de usuario fija"; exit 1
+if unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/usr/share/icons/hicolor/.*/apps/pedrozilla.png$'; then
+    echo "ERROR: quedan iconos de Pedrozilla"; exit 1
 else
-    echo "OK: Pedrozilla sin rutas de usuario fijas"
+    echo "OK: sin iconos de Pedrozilla"
 fi
-unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/opt/pedrozilla/site-packages/PySide6/Qt/libexec/QtWebEngineProcess$' && echo "OK: motor Qt WebEngine" || { echo "ERROR: falta QtWebEngineProcess"; exit 1; }
+printf '%s\n' "$IC" | grep -q 'pedrozilla' && { echo "ERROR: la caché aún incluye Pedrozilla"; exit 1; } || echo "OK: caché de iconos sin Pedrozilla"
+
+echo "== Iconos de notificación (PNG, sin loader SVG) =="
+for n in notification-symbolic notification-new-symbolic notification-disabled-symbolic notification-disabled-new-symbolic; do
+    for s in 16 22 24 32 48 64; do
+        unsquashfs -ll "$SQ" 2>/dev/null | grep -q "squashfs-root/usr/share/icons/hicolor/${s}x${s}/status/$n.png$" \
+            || { echo "ERROR: falta $n.png en ${s}x${s}"; exit 1; }
+    done
+    printf '%s\n' "$IC" | grep -q "$n" || { echo "ERROR: caché sin $n"; exit 1; }
+    echo "OK: $n en 16-64 px y en caché"
+done
 
 echo "== Fondos de escritorio =="
 for f in fondo_lucax_azul_4k.png fondo_lucax_verde_4k.png fondo_lucax_amarillo_4k.png; do
@@ -207,5 +213,6 @@ unsquashfs -cat "$SQ" etc/lucax-updater/policy 2>/dev/null | grep -q '^SCOPE=luc
 unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/etc/systemd/system/timers.target.wants/lucax-updater-check.timer -> ../lucax-updater-check.timer$' && echo "OK: timer activado" || { echo "ERROR: timer no activado"; exit 1; }
 unsquashfs -ll "$SQ" 2>/dev/null | grep -q 'squashfs-root/etc/systemd/system/multi-user.target.wants/lucax-updater-apply.service -> ../lucax-updater-apply.service$' && echo "OK: apply activado" || { echo "ERROR: apply no activado"; exit 1; }
 unsquashfs -cat "$SQ" var/lib/dpkg/status 2>/dev/null | grep -q '^Package: lucax-base$' && echo "OK: lucax-base instalado" || { echo "ERROR: falta lucax-base"; exit 1; }
+unsquashfs -cat "$SQ" var/lib/dpkg/status 2>/dev/null | grep -A5 '^Package: lucax-base$' | grep -q '^Version: 0.1.25$' && echo "OK: lucax-base 0.1.25" || { echo "ERROR: versión de lucax-base incorrecta"; exit 1; }
 unsquashfs -cat "$SQ" var/lib/dpkg/status 2>/dev/null | grep -q '^Package: lucax-updater$' && echo "OK: lucax-updater instalado" || { echo "ERROR: falta lucax-updater"; exit 1; }
-unsquashfs -cat "$SQ" etc/os-release 2>/dev/null | grep -q '0.1.24' && echo "OK: versión 0.1.24" || { echo "ERROR: versión visible incorrecta"; exit 1; }
+unsquashfs -cat "$SQ" etc/os-release 2>/dev/null | grep -q '0.1.25' && echo "OK: versión 0.1.25" || { echo "ERROR: versión visible incorrecta"; exit 1; }

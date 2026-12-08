@@ -4,27 +4,27 @@ Hash: SHA256
 Architectures: amd64
 Codename: jammy
 Components: main
-Date: Mon, 07 Dec 2026 14:39:58 +0000
+Date: Tue, 08 Dec 2026 22:13:52 +0000
 Description: LucaX updates
 Label: LucaX
 Origin: LucaX
 Suite: jammy
 MD5Sum:
- 35dbb767b433a7d051fa41b10c107872             1763 Packages
- 01026bcd640fb3cb5ff14dfde0ed20ee              970 Packages.gz
+ ef65877e08185ee668f68aef3e5899e4             1765 Packages
+ 6c7e86ac9981abac2c8e0c3a9a203733              972 Packages.gz
 SHA1:
- 71d5d4d19bd34da219dd0df7132c209024fcc007             1763 Packages
- 5a1aad1e60742d73688af6b6130e891a756053c8              970 Packages.gz
+ 3e12ec158f6c39a4e9a777bec2e0702986394728             1765 Packages
+ a1b3f0c7847c5e0cba3f36ba5c57b1b80b901c1d              972 Packages.gz
 SHA256:
- a6a9ede35def265e04df6ca82a5421486f46bce3d86317c83bdfb5d2cd1f3939             1763 Packages
- 20fe47b6fca1e1e59f6ab5a57c56c0d4df3b629e07c27cea66666e89e524585c              970 Packages.gz
+ 209542044618f7ca880b77e83845fa1cdbad324f5ccd9d5cced4c5084cf4e52c             1765 Packages
+ 64c68fb2552674c6d835f5c437970d0e1dcb4ff9991cea21f2bafd28ed47d167              972 Packages.gz
 SHA512:
- b7fd7d9deae0eb0fa2b433b32ef47184fe62526ebf4e77c39bac9c37aa52a0d447dcc9593cd61a4dac4363271529d56d5e8afc2f9c869d4581c3e32ab60545f4             1763 Packages
- 11b74463e00c8a60eae9237aaaab04b810042e02995962334c5ad69aa1540d39e61b65287656179e1fff635987a13bf9e2bdb0dcd04c2e801fb0de7b0053e9ae              970 Packages.gz
+ b5a12631e011db3ae09f5e8717f423afd68df03fbf47e3644a9c8b37925060800019c215dbb8a3b25bd3addc0e3298ddafd880ba7f4bf7e870a61b683c1f7056             1765 Packages
+ 0ed6d2a7b6da00ea6e5a2003b1e0362f24cb0f66991ada8a0716001474d52ac66538c9e0c8b1881f3c68d0ee8f04f236e5674f9a101f8580ef2e6a40dfd15c12              972 Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYIAB0WIQSIBcTZP2lkZ3lfhnm4xtsG7g0mLQUCaxbFPgAKCRC4xtsG7g0m
-LSnCAP9R5lK3md23uXQ0HgYHCULRJI6rxx6WveVawsPINDUIEgEAxm+ZvinNy93C
-VnU2lxj9FkJ0QyxybPVJwtM8XiWfYw8=
-=8r9H
+iHUEARYIAB0WIQSIBcTZP2lkZ3lfhnm4xtsG7g0mLQUCaxiBIAAKCRC4xtsG7g0m
+LRo8AP4wbF3rh6RXSzwpYkLQg4k+sLrPZuNVXDbqu+ekNrzsCgEAnfCJWpfL5EIp
+vLGEDJz8XEiSxwTeBky39eadAGVxDAg=
+=nXL3
 -----END PGP SIGNATURE-----

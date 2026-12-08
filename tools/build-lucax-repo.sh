@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 UPDATER_VERSION=1.0.0
-BASE_VERSION=0.1.24
+BASE_VERSION=$(cat packaging/lucax-base/etc/lucax-version)
 REPO=repo
 export GNUPGHOME="${GNUPGHOME:-$PWD/.lucax-repo-gnupg}"
 umask 022
