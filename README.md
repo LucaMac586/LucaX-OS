@@ -27,8 +27,9 @@ VirtualBox y su objetivo es **instalar LucaX**.
   y la copia de `/etc/skel` (también en las cuentas ya creadas). La ISO 0.1.25
   se construye sin Pedrozilla.
 - **Actualización publicada en el canal existente.** Las instalaciones 0.1.24
-  reciben `lucax-base` 0.1.25 con el flujo habitual: aviso, descarga y
-  aplicación al reiniciar. Las 0.1.21–0.1.23 pueden seguir usando el bootstrap.
+  reciben `lucax-base` 0.1.25 con el flujo habitual una vez instalado el
+  actualizador 1.0.1 (ver *Si tu instalación es 0.1.24* más abajo). Las
+  0.1.21–0.1.23 pueden seguir usando el bootstrap.
 - Se mantiene todo lo de 0.1.24 (actualizador, aviso, política `on-reboot`) y de
   versiones anteriores (LibreOffice, VLC, Discos, GIMP, fondos).
 
@@ -169,7 +170,8 @@ desde el repositorio APT de LucaX, sin volver a grabar ni reinstalar.
 
 ### En una instalación 0.1.24 o posterior
 
-Ya viene configurado. El flujo es:
+Ya viene configurado. En la 0.1.24 instala antes el actualizador 1.0.1 (ver el
+apartado siguiente). El flujo es:
 
 1. `lucax-updater-check.timer` comprueba el repositorio 8 minutos después de
    arrancar y luego cada 6 horas.
