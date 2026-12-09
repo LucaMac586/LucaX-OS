@@ -15,10 +15,28 @@ LOG=/var/log/lucax-audio-install.log
 set -- "$DIR"/*.deb
 [ -e "$1" ] || exit 0
 
-export DEBIAN_FRONTEND=noninteractive
-if ! dpkg --force-confdef --force-confold -i "$@" >>"$LOG" 2>&1; then
-    echo "lucax-install-audio: dpkg falló; se reintentará en el próximo arranque." >&2
-    exit 1
+# Instala solo lo que falte o esté en una versión anterior. Así una
+# actualización de lucax-base que vuelva a traer los mismos .deb no reinstala
+# el mezclador si ya estaba correcto.
+missing=""
+for deb in "$@"; do
+    pkg=$(dpkg-deb -f "$deb" Package 2>/dev/null) || continue
+    wanted=$(dpkg-deb -f "$deb" Version 2>/dev/null) || continue
+    installed=$(dpkg-query -W -f='${Version}' "$pkg" 2>/dev/null || true)
+    if [ -n "$installed" ] && \
+       dpkg --compare-versions "$installed" ge "$wanted"; then
+        continue
+    fi
+    missing="$missing $deb"
+done
+
+if [ -n "$missing" ]; then
+    # shellcheck disable=SC2086
+    if ! DEBIAN_FRONTEND=noninteractive \
+         dpkg --force-confdef --force-confold -i $missing >>"$LOG" 2>&1; then
+        echo "lucax-install-audio: dpkg falló; se reintentará en el próximo arranque." >&2
+        exit 1
+    fi
 fi
 
 rm -rf "$DIR"

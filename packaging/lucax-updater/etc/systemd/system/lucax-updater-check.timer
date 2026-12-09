@@ -2,7 +2,7 @@
 Description=LucaX: comprobación periódica de actualizaciones
 
 [Timer]
-OnBootSec=8min
+OnBootSec=2min
 OnUnitActiveSec=6h
 RandomizedDelaySec=20min
 Persistent=true

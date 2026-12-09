@@ -7,5 +7,5 @@ Icon=software-update-available
 Terminal=false
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
-X-GNOME-Autostart-Delay=8
+X-GNOME-Autostart-Delay=5
 OnlyShowIn=XFCE;

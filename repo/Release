@@ -1,20 +1,20 @@
 Architectures: amd64
 Codename: jammy
 Components: main
-Date: Wed, 09 Dec 2026 15:56:56 +0000
+Date: Wed, 09 Dec 2026 20:03:36 +0000
 Description: LucaX updates
 Label: LucaX
 Origin: LucaX
 Suite: jammy
 MD5Sum:
- 111cccc37de4c0372f055d8010e64319             1768 Packages
- ae3e7f4680b8b1f923fac15f77bb3c66              975 Packages.gz
+ 0cb245bb7903243cb1db11eeead9a9e9             1824 Packages
+ cfd1ff8fcc4b7cea4fcb5f1cea5ee090             1019 Packages.gz
 SHA1:
- dcb1b01d438b687950adbd45fd48504c713e982b             1768 Packages
- a0b1fe160ef6af6d70871a61c5ec86e8a71dc614              975 Packages.gz
+ b0dd8693b98038ec129ed1cc73d894da61b9c1f2             1824 Packages
+ 512db1c2e409ed40fe8b8e890b2ba034f9619e03             1019 Packages.gz
 SHA256:
- e6b87576271759f174808a452a77cc960bfa0b02de944021f1bcf6115a7e2e07             1768 Packages
- 2ec250e2ff6a06ceaae5572f49f29f8227b4b9714f6ad89f28c922ddaa5a09e7              975 Packages.gz
+ 8f28f5b06724382d164362392f6fd67ca27c2352aeddac455f0c2669abe9c30d             1824 Packages
+ fbb698ca686480a035b6101f1d0399ba67faa77df642b69275f8d3a92a6949b5             1019 Packages.gz
 SHA512:
- 9f5fab6adc36a9ca86110adb66acdcfe754517d7161e816194afd6467a57e172c9c9a39e32f5283276a73be365385591d2b39791d909b12edd4e3fe1a0cc3392             1768 Packages
- af59bb72570b4c5dadddcca1ca5f6f78b9618039914dbffc3e3d7e5931667792ad39c09b1a9a8f4c1db890949e681c46f3c728cd0453efbd5b73c2316c82ab22              975 Packages.gz
+ df8e1305fc4d3c051a15b88f537d20010b179e6ee7d0e7df6df7ceae033b3107acb84220ee201b447ad67c7a818cdca60bd557563b1601d1cc6c07c758f82dc9             1824 Packages
+ 437cb769aa6d6a9296af13e04187aa395da603d4597a63621fc0eedfe3bbf295bc51cc795a4008603117425225bf3a70a8dd9630ac678390086e2aed7e0d35f2             1019 Packages.gz

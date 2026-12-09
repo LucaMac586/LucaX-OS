@@ -1,6 +1,6 @@
 #!/bin/sh
-# Ajustes de la actualización 0.1.26:
-#  - instala el mezclador de audio (pavucontrol) y sus dependencias
+# Ajustes de la actualización 0.1.27:
+#  - mantiene el mezclador de audio y su servicio de instalación
 #
 # Ajustes que se mantienen de 0.1.25:
 #  - retira Pedrozilla (ya no forma parte de LucaX)

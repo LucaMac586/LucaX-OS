@@ -54,31 +54,51 @@ ensure_dirs() {
     chmod 0755 "$STATE_DIR"
 }
 
-# Envía una notificación a todas las sesiones gráficas activas.
+# Ejecuta un comando en la sesión del usuario con el entorno necesario para
+# hablar con el bus de sesión y el servidor de notificaciones.
+send_as_user() {
+    user="$1"
+    runtime="$2"
+    home="$3"
+    shift 3
+    if command -v runuser >/dev/null 2>&1; then
+        runuser -u "$user" -- env \
+            HOME="$home" USER="$user" LOGNAME="$user" \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+            XDG_RUNTIME_DIR="$runtime" \
+            DISPLAY="${DISPLAY:-:0}" "$@"
+    else
+        sudo -u "$user" env \
+            HOME="$home" USER="$user" LOGNAME="$user" \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+            XDG_RUNTIME_DIR="$runtime" \
+            DISPLAY="${DISPLAY:-:0}" "$@"
+    fi
+}
+
+# Envía una notificación a todas las sesiones gráficas activas. El aviso
+# incluye los botones "Reiniciar ahora" y "Recuérdamelo más tarde".
 notify_users() {
     msg="$1"
+    notifier=/usr/local/bin/lucax-update-notify
     command -v loginctl >/dev/null 2>&1 || return 0
     for uid in $(loginctl list-users --no-legend 2>/dev/null | awk '{print $1}' | sort -u); do
         user=$(id -un "$uid" 2>/dev/null || true)
         [ -n "$user" ] || continue
         runtime="/run/user/$uid"
         [ -S "$runtime/bus" ] || continue
-        if command -v runuser >/dev/null 2>&1; then
-            runuser -u "$user" -- env \
-                DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
-                XDG_RUNTIME_DIR="$runtime" \
-                DISPLAY="${DISPLAY:-:0}" \
-                notify-send -a "Actualizaciones de LucaX" -u normal \
-                -i software-update-available \
-                "Hay una actualización disponible" "$msg" >/dev/null 2>&1 || true
+        home=$(getent passwd "$user" 2>/dev/null | awk -F: '{print $6}')
+        [ -n "$home" ] || home="/home/$user"
+        if [ -x "$notifier" ]; then
+            send_as_user "$user" "$runtime" "$home" \
+                "$notifier" --notify >>"$LOG" 2>&1 || true
         else
-            sudo -u "$user" env \
-                DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
-                XDG_RUNTIME_DIR="$runtime" \
-                DISPLAY="${DISPLAY:-:0}" \
+            # Reserva para instalaciones antiguas sin el avisador nuevo.
+            send_as_user "$user" "$runtime" "$home" \
                 notify-send -a "Actualizaciones de LucaX" -u normal \
                 -i software-update-available \
-                "Hay una actualización disponible" "$msg" >/dev/null 2>&1 || true
+                "Hay una actualización disponible" "$msg" \
+                >/dev/null 2>&1 || true
         fi
     done
 }

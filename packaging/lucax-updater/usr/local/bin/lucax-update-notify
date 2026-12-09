@@ -1,27 +1,310 @@
-#!/bin/sh
-# Aviso de actualizaciones pendientes para la sesión del usuario.
-# Se ejecuta al iniciar sesión (autostart) y no hace nada si no hay nada
-# descargado esperando al próximo reinicio.
-set -eu
+#!/usr/bin/env python3
+# Aviso de actualizaciones pendientes de LucaX.
+#
+# Se ejecuta al iniciar sesión (autostart) y desde lucax-updater cuando
+# termina una comprobación. Muestra una notificación con dos botones:
+#   - Reiniciar ahora
+#   - Recuérdamelo más tarde
+#
+# La notificación se envía por D-Bus directamente porque notify-send 0.7.9
+# (el de Ubuntu 22.04) no admite botones; xfce4-notifyd sí los muestra.
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
 
-STATE_DIR=/var/lib/lucax-updater
-PENDING=$STATE_DIR/pending
+APP_NAME = "Actualizaciones de LucaX"
+SUMMARY = "Hay una actualización disponible"
+ICON = "software-update-available"
+SNOOZE_SECONDS = int(os.environ.get("LUCAX_SNOOZE_SECONDS", "1800"))
+SHOW_GUARD = int(os.environ.get("LUCAX_SHOW_GUARD", "600"))
+STATE_DIR = Path(os.environ.get("LUCAX_STATE_DIR", "/var/lib/lucax-updater"))
+PENDING = STATE_DIR / "pending"
+NOTIFY_TIMEOUT = 12 * 60 * 60  # segundos
 
-[ -r "$PENDING" ] || exit 0
-command -v notify-send >/dev/null 2>&1 || exit 0
 
-pkgs=$(sed -n 's/^packages=//p' "$PENDING" 2>/dev/null | head -n1 || true)
-if [ -n "$pkgs" ]; then
-    # Recortar la lista para que la notificación no sea enorme.
-    short=$(printf '%s' "$pkgs" | cut -c1-180)
-    if [ "${#pkgs}" -gt 180 ]; then
-        short="$short..."
-    fi
-    body="Se instalarán al reiniciar el equipo: $short"
-else
-    body="Se instalarán al reiniciar el equipo."
-fi
+def user_state_dir():
+    base = os.environ.get("XDG_STATE_HOME")
+    if not base:
+        base = os.path.join(os.path.expanduser("~"), ".local", "state")
+    path = Path(base) / "lucax-updater"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
 
-notify-send -a "Actualizaciones de LucaX" -u normal \
-    -i software-update-available \
-    "Hay una actualización disponible" "$body" >/dev/null 2>&1 || true
+
+def read_pending():
+    """Devuelve la lista de paquetes pendientes, o None si no hay pendientes."""
+    try:
+        lines = PENDING.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        if line.startswith("packages="):
+            return line.split("=", 1)[1].strip()
+    return ""
+
+
+def read_snooze():
+    try:
+        return float((user_state_dir() / "snooze-until").read_text().strip())
+    except (OSError, ValueError):
+        return 0.0
+
+
+def set_snooze(timestamp):
+    (user_state_dir() / "snooze-until").write_text(str(int(timestamp)) + "\n")
+
+
+def clear_snooze():
+    try:
+        (user_state_dir() / "snooze-until").unlink()
+    except OSError:
+        pass
+
+
+def recently_shown(packages):
+    try:
+        data = json.loads((user_state_dir() / "last-show.json").read_text())
+        return (
+            data.get("packages") == packages
+            and time.time() - float(data.get("time", 0)) < SHOW_GUARD
+        )
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+def mark_shown(packages):
+    (user_state_dir() / "last-show.json").write_text(
+        json.dumps({"packages": packages, "time": time.time()}) + "\n"
+    )
+
+
+def schedule_reminder(seconds):
+    """Programa otra ejecución dentro de `seconds`, aunque se cierre la sesión."""
+    seconds = max(1, int(seconds))
+    script = os.path.abspath(sys.argv[0])
+
+    # Si ya hay un recordatorio del usuario, no crear otro.
+    if shutil.which("systemctl"):
+        try:
+            active = subprocess.run(
+                ["systemctl", "--user", "is-active", "--quiet",
+                 "lucax-update-remind.timer"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10,
+            )
+            if active.returncode == 0:
+                return True
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+    systemd_run = shutil.which("systemd-run")
+    if systemd_run:
+        try:
+            result = subprocess.run(
+                [systemd_run, "--user", "--quiet", "--collect",
+                 "--unit", "lucax-update-remind",
+                 "--on-active=%d" % seconds, script, "--from-snooze"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=15,
+            )
+            if result.returncode == 0:
+                return True
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+    # Reserva: un proceso dormido en segundo plano. Si se cierra la sesión,
+    # el autostart volverá a programarlo al iniciar sesión.
+    try:
+        subprocess.Popen(
+            ["/bin/sh", "-c",
+             "sleep %d; exec %s --from-snooze" % (seconds, shlex.quote(script))],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            start_new_session=True, close_fds=True,
+        )
+        return True
+    except OSError:
+        return False
+
+
+def plain_notify(body):
+    notify_send = shutil.which("notify-send")
+    if not notify_send:
+        return False
+    try:
+        subprocess.run(
+            [notify_send, "-a", APP_NAME, "-u", "normal", "-i", ICON,
+             SUMMARY, body],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15,
+            check=False,
+        )
+        return True
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def show_notification(body):
+    """Muestra la notificación con botones y espera la acción del usuario.
+
+    Devuelve (acción, error). La acción es "reboot", "later", None si se
+    cerró sin elegir, o None con un error si no se pudo usar D-Bus.
+    """
+    try:
+        from gi.repository import Gio, GLib
+    except Exception as exc:  # python3-gi no disponible
+        return None, "gio: %s" % exc
+
+    dest = "org.freedesktop.Notifications"
+    path = "/org/freedesktop/Notifications"
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        caps_reply = bus.call_sync(
+            dest, path, dest, "GetCapabilities", None, None,
+            Gio.DBusCallFlags.NONE, -1, None,
+        )
+        caps = set(caps_reply.unpack()[0])
+        if "actions" not in caps:
+            return None, "actions"
+
+        actions = [
+            "reboot", "Reiniciar ahora",
+            "later", "Recuérdamelo más tarde",
+        ]
+        params = GLib.Variant(
+            "(susssasa{sv}i)",
+            (APP_NAME, 0, ICON, SUMMARY, body, actions, {}, 0),
+        )
+        reply = bus.call_sync(
+            dest, path, dest, "Notify", params, None,
+            Gio.DBusCallFlags.NONE, -1, None,
+        )
+        notification_id = int(reply.unpack()[0])
+    except Exception as exc:
+        return None, "dbus: %s" % exc
+
+    result = {"action": None}
+    loop = GLib.MainLoop()
+
+    def on_action(_conn, _sender, _path, _iface, _signal, params):
+        try:
+            number, key = params.unpack()
+        except Exception:
+            return
+        if int(number) == notification_id:
+            result["action"] = key
+            loop.quit()
+
+    def on_closed(_conn, _sender, _path, _iface, _signal, params):
+        try:
+            number, _reason = params.unpack()
+        except Exception:
+            return
+        if int(number) == notification_id:
+            loop.quit()
+
+    def on_timeout():
+        loop.quit()
+        return False
+
+    subscriptions = [
+        bus.signal_subscribe(
+            None, dest, "ActionInvoked", path, None,
+            Gio.DBusSignalFlags.NONE, on_action,
+        ),
+        bus.signal_subscribe(
+            None, dest, "NotificationClosed", path, None,
+            Gio.DBusSignalFlags.NONE, on_closed,
+        ),
+    ]
+    timeout_id = GLib.timeout_add_seconds(NOTIFY_TIMEOUT, on_timeout)
+    loop.run()
+    GLib.source_remove(timeout_id)
+    for subscription in subscriptions:
+        bus.signal_unsubscribe(subscription)
+    return result["action"], None
+
+
+def do_reboot():
+    override = os.environ.get("LUCAX_REBOOT_CMD")
+    if override:
+        try:
+            subprocess.Popen(shlex.split(override), start_new_session=True)
+            return True
+        except (OSError, ValueError):
+            return False
+
+    candidates = [["systemctl", "reboot"]]
+    if shutil.which("xfce4-session-logout"):
+        candidates.append(["xfce4-session-logout", "--reboot", "--fast"])
+
+    for command in candidates:
+        if not shutil.which(command[0]):
+            continue
+        try:
+            result = subprocess.run(
+                command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=20, check=False,
+            )
+            if result.returncode == 0:
+                return True
+        except (OSError, subprocess.SubprocessError):
+            continue
+
+    plain_notify(
+        "No se pudo reiniciar automáticamente. "
+        "Reinicia el equipo para instalar la actualización."
+    )
+    return False
+
+
+def main():
+    force = "--from-snooze" in sys.argv[1:]
+    packages = read_pending()
+    if packages is None:
+        return 0
+
+    now = time.time()
+    snooze_until = read_snooze()
+    if snooze_until > now and not force:
+        schedule_reminder(snooze_until - now)
+        return 0
+    if snooze_until:
+        clear_snooze()
+
+    if not force and recently_shown(packages):
+        return 0
+
+    body = "Se instalará al reiniciar el equipo."
+    if packages:
+        short = packages if len(packages) <= 180 else packages[:180] + "..."
+        body = "Se instalará al reiniciar el equipo: %s" % short
+
+    mark_shown(packages)
+    action, error = show_notification(body)
+
+    if error:
+        # Servidor sin botones o sin python3-gi: al menos avisar sin botones.
+        plain_notify(body + " Reinicia el equipo para instalarla.")
+        return 0
+
+    if action == "reboot":
+        do_reboot()
+    elif action == "later":
+        set_snooze(now + SNOOZE_SECONDS)
+        schedule_reminder(SNOOZE_SECONDS)
+        minutes = max(1, SNOOZE_SECONDS // 60)
+        plain_notify(
+            "Te recordaré en %d minutos. La actualización se instalará al "
+            "reiniciar el equipo." % minutes
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)

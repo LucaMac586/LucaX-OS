@@ -1,14 +1,13 @@
 Package: lucax-updater
-Version: 1.0.1
+Version: 1.0.2
 Architecture: all
 Maintainer: LucaX <LucaMac586@users.noreply.github.com>
-Installed-Size: 68
-Depends: apt, systemd, libnotify-bin, ca-certificates
-Recommends: xfce4-notifyd
+Installed-Size: 136
+Depends: apt, systemd, libnotify-bin, ca-certificates, python3-gi, gir1.2-glib-2.0, xfce4-notifyd
 Section: admin
 Priority: optional
 Homepage: https://github.com/LucaMac586/LucaX-OS
 Description: Actualizador de LucaX
  Comprueba el repositorio APT de LucaX, descarga las actualizaciones y las
  instala al reiniciar el equipo. Muestra un aviso "Hay una actualización
- disponible" en la sesión del usuario.
+ disponible" con los botones "Reiniciar ahora" y "Recuérdamelo más tarde".

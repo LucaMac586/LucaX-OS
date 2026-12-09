@@ -1,10 +1,34 @@
-# LucaX 0.1.26
+# LucaX 0.1.27
 
 Distro **Live USB/DVD** basada en Ubuntu 22.04 (Jammy) y XFCE. Se prueba en
 VirtualBox y su objetivo es **instalar LucaX**.
 
-> La ISO recomendada sigue siendo la 0.1.25. La 0.1.26 es una actualización
-> del sistema instalado (no requiere ISO nueva).
+> La ISO recomendada sigue siendo la 0.1.25. Las versiones 0.1.26 y 0.1.27 son
+> actualizaciones del sistema instalado (no requieren ISO nueva).
+
+## Cambios de 0.1.27
+
+- **Aviso de actualización automático y con botones.** El actualizador
+  `lucax-updater` 1.0.2 muestra una notificación en el escritorio en cuanto
+  descarga una actualización. La comprobación inicial pasa de 8 a **2 minutos
+  tras arrancar** (después sigue cada 6 horas) y el aviso también aparece al
+  iniciar sesión si quedó algo pendiente. El mensaje incluye dos acciones:
+  - **Reiniciar ahora**: reinicia el equipo para que se aplique la
+    actualización.
+  - **Recuérdamelo más tarde**: oculta el aviso y lo vuelve a mostrar a los
+    30 minutos, aunque se cierre la sesión.
+- **Por qué hacía falta un avisador propio.** `notify-send` 0.7.9 (el de Ubuntu
+  22.04) no permite botones. El aviso se envía directamente por D-Bus a
+  `xfce4-notifyd`, que sí muestra las acciones. Si el servidor de
+  notificaciones no admite acciones, se mantiene el aviso normal sin botones.
+- **Sin avisos duplicados.** Se recuerda qué paquetes se mostraron y cuándo,
+  para no repetir la misma notificación en cada comprobación.
+- **Primera actualización:** el aviso que instala la propia 0.1.27 lo genera el
+  actualizador 1.0.1 anterior, así que esa primera vez todavía puede salir sin
+  botones. Al reiniciar queda activo el actualizador 1.0.2 y, a partir de la
+  siguiente actualización, todos los avisos llevan **Reiniciar ahora** y
+  **Recuérdamelo más tarde**.
+- No hay ISO 0.1.27: llega por el canal de actualizaciones.
 
 ## Cambios de 0.1.26
 
@@ -203,6 +227,9 @@ apartado siguiente). El flujo es:
    `lucax-audio-install.service`, en ese mismo arranque o en el siguiente si
    el equipo se apaga antes de terminar. El progreso queda en
    `/var/log/lucax-audio-install.log`.
+6. Desde la 0.1.27 el aviso se muestra solo (2 minutos tras arrancar o al
+   iniciar sesión) con los botones **Reiniciar ahora** y **Recuérdamelo más
+   tarde**. No hace falta abrir una terminal.
 
 ### En una instalación anterior (0.1.21, 0.1.22 o 0.1.23)
 
@@ -258,7 +285,7 @@ SCOPE=lucax          # solo paquetes lucax-*; "all" incluye Ubuntu/seguridad
 
 1. Cambia el código o los archivos del paquete.
 2. Sube la versión en `packaging/lucax-*/DEBIAN/control` (por ejemplo,
-   `lucax-base` de 0.1.25 a 0.1.26).
+   `lucax-base` de 0.1.26 a 0.1.27).
 3. Ejecuta `tools/build-lucax-repo.sh`. Regenera `repo/` y lo firma con la clave
    privada local (`.lucax-repo-gnupg`, nunca se publica).
 4. Haz commit de `repo/` y súbelo a `main`. Los sistemas instalados lo verán en

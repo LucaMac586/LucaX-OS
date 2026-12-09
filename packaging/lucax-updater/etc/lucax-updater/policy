@@ -5,7 +5,7 @@
 # SCOPE=lucax  solo paquetes de LucaX (lucax-*).
 #       all    incluye también las actualizaciones de Ubuntu/seguridad.
 #
-# Los tiempos (8 min tras arrancar, cada 6 h) están en
+# Los tiempos (2 min tras arrancar, cada 6 h) están en
 # /etc/systemd/system/lucax-updater-check.timer.
 ENABLED=1
 MODE=on-reboot

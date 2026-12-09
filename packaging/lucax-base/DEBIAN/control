@@ -1,9 +1,9 @@
 Package: lucax-base
-Version: 0.1.26
+Version: 0.1.27
 Architecture: all
 Maintainer: LucaX <LucaMac586@users.noreply.github.com>
 Installed-Size: 2304
-Depends: lucax-updater (>= 1.0.1)
+Depends: lucax-updater (>= 1.0.2)
 Section: metapackages
 Priority: optional
 Homepage: https://github.com/LucaMac586/LucaX-OS
