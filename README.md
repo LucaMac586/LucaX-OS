@@ -216,8 +216,8 @@ desde el repositorio APT de LucaX, sin volver a grabar ni reinstalar.
 Ya viene configurado. En la 0.1.24 instala antes el actualizador 1.0.1 (ver el
 apartado siguiente). El flujo es:
 
-1. `lucax-updater-check.timer` comprueba el repositorio 8 minutos después de
-   arrancar y luego cada 6 horas.
+1. `lucax-updater-check.timer` comprueba el repositorio 2 minutos después de
+   arrancar (8 minutos en versiones anteriores) y luego cada 6 horas.
 2. Si hay paquetes `lucax-*` nuevos, los descarga y escribe el estado en
    `/var/lib/lucax-updater/pending`.
 3. Se muestra la notificación **"Hay una actualización disponible"**.
