@@ -1,5 +1,8 @@
 #!/bin/sh
-# Ajustes de la actualización 0.1.25:
+# Ajustes de la actualización 0.1.26:
+#  - instala el mezclador de audio (pavucontrol) y sus dependencias
+#
+# Ajustes que se mantienen de 0.1.25:
 #  - retira Pedrozilla (ya no forma parte de LucaX)
 #  - añade iconos PNG de notificación a hicolor y refresca su caché
 set -eu
@@ -34,6 +37,14 @@ fi
 # hicolor debe regenerarse; si no, GTK sigue usando la lista anterior.
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
     gtk-update-icon-cache -f -t "$ROOT/usr/share/icons/hicolor" >/dev/null 2>&1 || true
+fi
+
+# Mezclador de audio: los .deb de pavucontrol y sus dependencias viajan dentro
+# de este paquete. No se pueden instalar desde aquí porque dpkg mantiene el
+# bloqueo durante la configuración; el servicio oneshot los instala en cuanto
+# termina la transacción (o en el siguiente arranque si algo falla).
+if [ -z "$ROOT" ] && [ -d /run/systemd/system ]; then
+    systemctl --no-block start lucax-audio-install.service >/dev/null 2>&1 || true
 fi
 
 exit 0

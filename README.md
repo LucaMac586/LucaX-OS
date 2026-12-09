@@ -1,7 +1,26 @@
-# LucaX 0.1.25
+# LucaX 0.1.26
 
 Distro **Live USB/DVD** basada en Ubuntu 22.04 (Jammy) y XFCE. Se prueba en
 VirtualBox y su objetivo es **instalar LucaX**.
+
+> La ISO recomendada sigue siendo la 0.1.25. La 0.1.26 es una actualización
+> del sistema instalado (no requiere ISO nueva).
+
+## Cambios de 0.1.26
+
+- **Mezclador de audio arreglado.** Al pulsar el icono del altavoz →
+  **Mezclador de audio** aparecía un error porque el plugin
+  `xfce4-pulseaudio-plugin` lanza `pavucontrol` y ese programa no estaba
+  instalado en la ISO. La actualización `lucax-base` 0.1.26 incluye
+  `pavucontrol` 5.0 y todas sus dependencias (gtkmm, glibmm, atkmm, pangomm,
+  cairomm, json-glib, sigc++, libcanberra-gtk3). Se instalan con `dpkg` desde
+  un servicio `oneshot` después de la transacción del actualizador, para no
+  llamar a `dpkg` dentro de otro `dpkg`; los paquetes quedan registrados
+  correctamente y `apt` puede actualizarlos en el futuro. Si la instalación no
+  termina, se reintenta en el siguiente arranque.
+- No hay ISO 0.1.26: el arreglo llega por el canal de actualizaciones
+  (`sudo lucax-updater check` y reiniciar). En la 0.1.25 el servicio de audio
+  se ejecuta en el mismo arranque en que se aplica la actualización.
 
 ## Cambios de 0.1.25
 
@@ -180,6 +199,10 @@ apartado siguiente). El flujo es:
 3. Se muestra la notificación **"Hay una actualización disponible"**.
 4. Al reiniciar, `lucax-updater-apply.service` instala lo pendiente antes de
    que arranque el escritorio. Si falla, se reintenta en el próximo arranque.
+5. La 0.1.26 instala además el mezclador de audio (`pavucontrol`) con
+   `lucax-audio-install.service`, en ese mismo arranque o en el siguiente si
+   el equipo se apaga antes de terminar. El progreso queda en
+   `/var/log/lucax-audio-install.log`.
 
 ### En una instalación anterior (0.1.21, 0.1.22 o 0.1.23)
 
@@ -235,7 +258,7 @@ SCOPE=lucax          # solo paquetes lucax-*; "all" incluye Ubuntu/seguridad
 
 1. Cambia el código o los archivos del paquete.
 2. Sube la versión en `packaging/lucax-*/DEBIAN/control` (por ejemplo,
-   `lucax-base` de 0.1.24 a 0.1.25).
+   `lucax-base` de 0.1.25 a 0.1.26).
 3. Ejecuta `tools/build-lucax-repo.sh`. Regenera `repo/` y lo firma con la clave
    privada local (`.lucax-repo-gnupg`, nunca se publica).
 4. Haz commit de `repo/` y súbelo a `main`. Los sistemas instalados lo verán en

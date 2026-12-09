@@ -1,0 +1,26 @@
+#!/bin/sh
+# Instala el mezclador de audio de LucaX (pavucontrol y sus dependencias).
+#
+# Los .deb viajan dentro de lucax-base y no se pueden instalar desde su
+# postinst porque dpkg mantiene el bloqueo durante la configuración. El
+# servicio lucax-audio-install.service ejecuta este script cuando la
+# transacción de dpkg ya ha terminado. Si falla, conserva los .deb para
+# reintentarlo en el siguiente arranque.
+set -eu
+
+DIR=/usr/lib/lucax/audio-packages
+LOG=/var/log/lucax-audio-install.log
+
+[ -d "$DIR" ] || exit 0
+set -- "$DIR"/*.deb
+[ -e "$1" ] || exit 0
+
+export DEBIAN_FRONTEND=noninteractive
+if ! dpkg --force-confdef --force-confold -i "$@" >>"$LOG" 2>&1; then
+    echo "lucax-install-audio: dpkg falló; se reintentará en el próximo arranque." >&2
+    exit 1
+fi
+
+rm -rf "$DIR"
+systemctl disable lucax-audio-install.service >/dev/null 2>&1 || true
+exit 0

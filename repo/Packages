@@ -1,17 +1,17 @@
 Package: lucax-base
 Architecture: all
-Version: 0.1.25
+Version: 0.1.26
 Priority: optional
 Section: metapackages
 Maintainer: LucaX <LucaMac586@users.noreply.github.com>
-Installed-Size: 148
+Installed-Size: 2304
 Depends: lucax-updater (>= 1.0.1)
-Filename: lucax-base_0.1.25_all.deb
-Size: 24718
-MD5sum: a8e1bab2851ead4cfa21eafd5ed3119f
-SHA1: 98035354552b94a53e1a49df8746318fe49c87c4
-SHA256: 25155e9e1a2f192461e2fceb01d2c02db18d8c594c6c3aaa81b4ae01284713cb
-SHA512: e6e7c20ca0c810531ac00f6e0b60beda025ca4455c9a91a9266de52d93375305253f95df5eccda7be6d1a4d2df693a659362eb514763419d1b601e7be99678eb
+Filename: lucax-base_0.1.26_all.deb
+Size: 2109558
+MD5sum: de6bbac4fa242911cbcc2d9b5038b481
+SHA1: c28b84d2223edf060ed85b722a381fbf95e7bf3d
+SHA256: b25236642200d373f642f9e4074b5dab32d8bbd51a967cfe77dfd53d964213fb
+SHA512: e6be008e13985d8c1b16bdf9780da02280ccccfc1ad6a158a6d682c4c5a5063833a020447bb6555686b46b93824d407caeceb174c2d09424c909bf0d5b5bae8d
 Homepage: https://github.com/LucaMac586/LucaX-OS
 Description: Metapaquete base de LucaX
  Identifica la versión instalada de LucaX y mantiene el actualizador del
@@ -29,11 +29,11 @@ Installed-Size: 68
 Depends: apt, systemd, libnotify-bin, ca-certificates
 Recommends: xfce4-notifyd
 Filename: lucax-updater_1.0.1_all.deb
-Size: 7142
-MD5sum: 12642b573998932293a48e92ad93ee77
-SHA1: 0338774f147a771b8f86d820968f0ba16f336ca5
-SHA256: f75b31765fce364a0aa21f0561f0b0a0fb46b59f16a3bb0b15972fda003a4031
-SHA512: 0bd604299a630e0e83dfec8bbe71c162e27c241b4350d684f4fa6503f95caa52be1998f59541f01f99052d309900842699314ec23d704f891697c6679c062ed6
+Size: 7138
+MD5sum: d9e311ea1df561d2e78d4533519fb2db
+SHA1: f83c21635f156234eb98af4363d60bfacbcf854f
+SHA256: b3ab06bb613a9d0fc23d056d855945bd15df2a65b426be1a09cfa5ef8fec2674
+SHA512: 91957d135bab039d7291aeb3451a6d3011743d605ad2f4846c7d9a1c4a8e92fed8b06349b916875af7d3ec9f2e51bb94275956563b441cbf0836f9a198ac3db5
 Homepage: https://github.com/LucaMac586/LucaX-OS
 Description: Actualizador de LucaX
  Comprueba el repositorio APT de LucaX, descarga las actualizaciones y las

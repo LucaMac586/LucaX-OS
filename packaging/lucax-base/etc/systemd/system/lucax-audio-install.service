@@ -1,0 +1,15 @@
+[Unit]
+Description=LucaX: instalar el mezclador de audio
+DefaultDependencies=no
+After=local-fs.target lucax-updater-apply.service
+Before=display-manager.service
+ConditionPathExists=/usr/lib/lucax/audio-packages
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lucax-install-audio
+TimeoutStartSec=10min
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
