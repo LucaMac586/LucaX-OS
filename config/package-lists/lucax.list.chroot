@@ -97,6 +97,9 @@ policykit-1-gnome
 vlc
 vlc-l10n
 
+# Mezclador de audio del plugin de PulseAudio (botón derecho > Mezclador)
+pavucontrol
+
 # Actualizaciones de LucaX: avisos de escritorio y repositorio APT
 libnotify-bin
 
