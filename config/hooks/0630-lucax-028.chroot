@@ -16,3 +16,16 @@ install vboxvideo /bin/false
 EOF
 
 rm -f /usr/share/live/config/xserver-xorg/vboxvideo.conf
+
+# initramfs-tools añade vboxvideo de forma incondicional; este hook lo quita.
+mkdir -p /etc/initramfs-tools/hooks
+cat > /etc/initramfs-tools/hooks/zz-lucax-no-vbox <<'EOF'
+#!/bin/sh
+[ -n "${version:-}" ] || exit 0
+MODDIR="${DESTDIR:-}/usr/lib/modules/${version}"
+[ -d "$MODDIR" ] || exit 0
+find "$MODDIR" -name 'vbox*.ko*' -delete 2>/dev/null || true
+find "$MODDIR" -type d -name vboxvideo -empty -delete 2>/dev/null || true
+exit 0
+EOF
+chmod 0755 /etc/initramfs-tools/hooks/zz-lucax-no-vbox

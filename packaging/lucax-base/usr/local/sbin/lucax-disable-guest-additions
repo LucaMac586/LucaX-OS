@@ -56,8 +56,41 @@ for mod in vboxsf vboxvideo vboxguest; do
     fi
 done
 
-# Regenerar el initramfs una sola vez para que deje de incluir esos módulos.
-if [ ! -f "$MARK" ] && command -v update-initramfs >/dev/null 2>&1; then
+# initramfs-tools incluye vboxvideo.ko de forma incondicional en el hook
+# framebuffer (copy_modules_dir kernel/drivers/gpu y manual_add_modules
+# vboxvideo), sin respetar modprobe.d. Este hook lo elimina al final de la
+# generación del initramfs para que ningún módulo vbox quede dentro.
+HOOK=/etc/initramfs-tools/hooks/zz-lucax-no-vbox
+mkdir -p "$(dirname "$HOOK")"
+if [ ! -f "$HOOK" ]; then
+    cat > "$HOOK" <<'EOF'
+#!/bin/sh
+# LucaX: retira los módulos de Guest Additions del initramfs generado.
+# Se ejecuta después de todos los hooks de initramfs-tools (zz-*).
+[ -n "${version:-}" ] || exit 0
+MODDIR="${DESTDIR:-}/usr/lib/modules/${version}"
+[ -d "$MODDIR" ] || exit 0
+find "$MODDIR" -name 'vbox*.ko*' -delete 2>/dev/null || true
+find "$MODDIR" -type d -name vboxvideo -empty -delete 2>/dev/null || true
+exit 0
+EOF
+    chmod 0755 "$HOOK"
+    rm -f "$MARK"
+fi
+
+# Regenerar el initramfs para que deje de incluir esos módulos.
+needs_regen=0
+[ -f "$MARK" ] || needs_regen=1
+if [ "$needs_regen" = 0 ] && command -v lsinitramfs >/dev/null 2>&1; then
+    for initrd in /boot/initrd.img-*; do
+        [ -f "$initrd" ] || continue
+        if lsinitramfs "$initrd" 2>/dev/null | grep -qi 'vbox.*\.ko'; then
+            needs_regen=1
+            break
+        fi
+    done
+fi
+if [ "$needs_regen" = 1 ] && command -v update-initramfs >/dev/null 2>&1; then
     update-initramfs -u -k all >>"$LOG" 2>&1 || true
     touch "$MARK"
 fi

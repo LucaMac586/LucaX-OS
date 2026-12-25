@@ -1,0 +1,9 @@
+#!/bin/sh
+# LucaX: retira los módulos de Guest Additions del initramfs generado.
+# Se ejecuta después de todos los hooks de initramfs-tools (zz-*).
+[ -n "${version:-}" ] || exit 0
+MODDIR="${DESTDIR:-}/usr/lib/modules/${version}"
+[ -d "$MODDIR" ] || exit 0
+find "$MODDIR" -name 'vbox*.ko*' -delete 2>/dev/null || true
+find "$MODDIR" -type d -name vboxvideo -empty -delete 2>/dev/null || true
+exit 0

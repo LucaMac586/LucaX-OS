@@ -4,14 +4,14 @@ Version: 0.1.28
 Priority: optional
 Section: metapackages
 Maintainer: LucaX <LucaMac586@users.noreply.github.com>
-Installed-Size: 3496
+Installed-Size: 3508
 Depends: lucax-updater (>= 1.0.2)
 Filename: lucax-base_0.1.28_all.deb
-Size: 3287110
-MD5sum: 7cc41b4e9f06ae1d8e2dbf904c8aa656
-SHA1: 7ec180d3a88536981efece6ed4f2ee649a1a2400
-SHA256: e9e2898b38ebccfecfa45db2b0da5b27456aba22a75cf9c6e081d085a5e85313
-SHA512: e613d3cb480a9c5a74b8451012861bb4a2dfd51ea0054cfe7442af4bf0e7e159043db1715d59b0459b15da83f981550bcc80bb29b472405750fe2933d1c3c6f5
+Size: 3287120
+MD5sum: 535c3eeb32dd28b0e571e05ebf6381f4
+SHA1: 17006b0f622bebb33918afcb679e604fd80446d8
+SHA256: 64d59ec6a072ff3919a82ef10c376982d7bd0f555114ecdbefd21df005f4b0f9
+SHA512: 4235f487dddac46a42cb8b64db62e928a4a27c8ea29130b25fcefef80dd180dab274fe43337b8f38a90dc50a8d99eaf480a89472eea25a1eeea107f877f85aa5
 Homepage: https://github.com/LucaMac586/LucaX-OS
 Description: Metapaquete base de LucaX
  Identifica la versión instalada de LucaX y mantiene el actualizador del
@@ -29,10 +29,10 @@ Installed-Size: 136
 Depends: apt, systemd, libnotify-bin, ca-certificates, python3-gi, gir1.2-glib-2.0, xfce4-notifyd
 Filename: lucax-updater_1.0.2_all.deb
 Size: 9952
-MD5sum: 8603501e66282e6efbbbaec0b1c555a8
-SHA1: 98a22baedbdde4f39dda4c8b674e36e2c7f4c678
-SHA256: cb9b0cadc63a95bab02d12b0e842f9e3a568ae8e9430cb5eeb9bc7bac3701a0d
-SHA512: e82bffbacd903f643ba0f2863f6b9533fd7e6e6608f38149eaef5448eefa1261125c5163a27ef6320257248a0eff6db2c4459245f4b88b430091c22beef5ec86
+MD5sum: 9bb6c7f5a15139681730cf8f66e47d9e
+SHA1: cc505f74941a8a950c41409870a770b24f50ce9a
+SHA256: 00f44582ac797abc146b55c7d1e4a64aa17bc547e69831a468f4295fc3968a19
+SHA512: 291987e582933405878075ae07ae0195039476b1ebe40c4e6fe6a984d8dff2575c9a10999bd4c6447a7d073dbeb14e06feff74d044cdea06ee89c8d066a7f2cf
 Homepage: https://github.com/LucaMac586/LucaX-OS
 Description: Actualizador de LucaX
  Comprueba el repositorio APT de LucaX, descarga las actualizaciones y las

@@ -3,8 +3,17 @@
 Distro **Live USB/DVD** basada en Ubuntu 22.04 (Jammy) y XFCE. Se prueba en
 VirtualBox y su objetivo es **instalar LucaX**.
 
-> La ISO recomendada sigue siendo la 0.1.25. Las versiones 0.1.26, 0.1.27 y
-> 0.1.28 son actualizaciones del sistema instalado (no requieren ISO nueva).
+> Hay ISO de la **0.1.28** (`lucax-0.1.28-amd64.iso`) con todos los cambios
+> ya integrados. Las versiones 0.1.26 y 0.1.27 fueron actualizaciones del
+> sistema instalado; quien tenga 0.1.25 instalada puede seguir recibiéndolas
+> por el canal APT sin cambiar de ISO.
+
+## ISO 0.1.28
+
+- Archivo: `lucax-0.1.28-amd64.iso`
+- Tamaño: 1.722.990.592 bytes
+- SHA256: `6f7693b80285426b5ce1c5513a299f5edc460a9a677ec4333cf2e679449e7264`
+- Una sola entrada de arranque: **Install LucaX**.
 
 ## Cambios de 0.1.28
 
