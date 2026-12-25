@@ -1,0 +1,65 @@
+#!/bin/sh
+# Desactiva las Guest Additions de VirtualBox en LucaX.
+#
+# Los módulos vboxguest, vboxsf y vboxvideo forman parte del kernel oficial de
+# Ubuntu (linux-modules); no se pueden desinstalar sin recompilar el kernel,
+# pero se bloquean para que nunca se carguen ni entren en el initramfs. También
+# se purgan los paquetes de Guest Additions y se borran sus restos si existieran.
+set -eu
+
+LOG=/var/log/lucax-no-vbox.log
+MARK=/var/lib/lucax/no-vbox-done
+mkdir -p /var/lib/lucax
+
+if [ ! -f /etc/modprobe.d/lucax-no-virtualbox.conf ]; then
+    cat > /etc/modprobe.d/lucax-no-virtualbox.conf <<'EOF'
+# LucaX: las Guest Additions de VirtualBox no vienen activadas.
+# "install ... /bin/false" impide cargarlos incluso como dependencia.
+blacklist vboxguest
+blacklist vboxsf
+blacklist vboxvideo
+install vboxguest /bin/false
+install vboxsf /bin/false
+install vboxvideo /bin/false
+EOF
+fi
+
+# En la ISO Live, live-config fuerza el controlador vboxvideo si detecta
+# VirtualBox; se elimina para que el sistema use el controlador genérico.
+rm -f /usr/share/live/config/xserver-xorg/vboxvideo.conf
+
+# Paquetes de Guest Additions (si el usuario los había instalado antes).
+if command -v dpkg-query >/dev/null 2>&1; then
+    present=""
+    for p in virtualbox-guest-utils virtualbox-guest-x11 \
+             virtualbox-guest-dkms virtualbox-guest-modules; do
+        if dpkg-query -W -f='${Status}' "$p" 2>/dev/null | \
+           grep -q 'install ok installed'; then
+            present="$present $p"
+        fi
+    done
+    if [ -n "$present" ]; then
+        # shellcheck disable=SC2086
+        DEBIAN_FRONTEND=noninteractive dpkg --purge $present >>"$LOG" 2>&1 || true
+    fi
+fi
+
+# Restos de una instalación manual desde el CD de Guest Additions.
+rm -rf /opt/VBoxGuestAdditions-* /usr/lib/virtualbox/additions 2>/dev/null || true
+rm -f /usr/sbin/VBoxService /usr/bin/VBoxClient \
+      /usr/bin/VBoxControl /usr/bin/VBoxDRMClient 2>/dev/null || true
+
+# Si alguno estaba cargado en el arranque actual, se descarga.
+for mod in vboxsf vboxvideo vboxguest; do
+    if grep -q "^$mod " /proc/modules 2>/dev/null; then
+        modprobe -r "$mod" >>"$LOG" 2>&1 || true
+    fi
+done
+
+# Regenerar el initramfs una sola vez para que deje de incluir esos módulos.
+if [ ! -f "$MARK" ] && command -v update-initramfs >/dev/null 2>&1; then
+    update-initramfs -u -k all >>"$LOG" 2>&1 || true
+    touch "$MARK"
+fi
+
+exit 0

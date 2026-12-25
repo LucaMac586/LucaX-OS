@@ -1,17 +1,17 @@
 Package: lucax-base
 Architecture: all
-Version: 0.1.27
+Version: 0.1.28
 Priority: optional
 Section: metapackages
 Maintainer: LucaX <LucaMac586@users.noreply.github.com>
-Installed-Size: 2304
+Installed-Size: 3496
 Depends: lucax-updater (>= 1.0.2)
-Filename: lucax-base_0.1.27_all.deb
-Size: 2109890
-MD5sum: af2473d45353e6e62b272678e10f6634
-SHA1: de120619c891934a75ac50cfe75a8c451c694dca
-SHA256: 95c1945ba65ff47b617c80ee855933ca9b3b627c8cde4eca58fa3424e393bcb4
-SHA512: 613cf0e0e32fd8c883936a00684a13ce70fbfe4a7ee08b981c6af0aeefc066dfb8a9e45548a7efd1e2b35a13ab1dae0a008df713b581792b3e8f29bc368b50e7
+Filename: lucax-base_0.1.28_all.deb
+Size: 3287110
+MD5sum: 7cc41b4e9f06ae1d8e2dbf904c8aa656
+SHA1: 7ec180d3a88536981efece6ed4f2ee649a1a2400
+SHA256: e9e2898b38ebccfecfa45db2b0da5b27456aba22a75cf9c6e081d085a5e85313
+SHA512: e613d3cb480a9c5a74b8451012861bb4a2dfd51ea0054cfe7442af4bf0e7e159043db1715d59b0459b15da83f981550bcc80bb29b472405750fe2933d1c3c6f5
 Homepage: https://github.com/LucaMac586/LucaX-OS
 Description: Metapaquete base de LucaX
  Identifica la versión instalada de LucaX y mantiene el actualizador del
@@ -28,11 +28,11 @@ Maintainer: LucaX <LucaMac586@users.noreply.github.com>
 Installed-Size: 136
 Depends: apt, systemd, libnotify-bin, ca-certificates, python3-gi, gir1.2-glib-2.0, xfce4-notifyd
 Filename: lucax-updater_1.0.2_all.deb
-Size: 9944
-MD5sum: 151790a7862acd2cc7b36cce65c8519f
-SHA1: 65db59ce48998e0bd239164e272f8957be9c42ef
-SHA256: 7039a483a7763eb376fc47d0487fbe64450b7dfbba252cc3aedc341ab6126268
-SHA512: 3f47fd2d67eeb92c9d41ed458bc1cc7fcb747f4257acdb7db1f4f7535025b974522b6fe4137fda417553a5414afd3bea1d57dcf264e052c528e6fe4e9218383b
+Size: 9952
+MD5sum: 8603501e66282e6efbbbaec0b1c555a8
+SHA1: 98a22baedbdde4f39dda4c8b674e36e2c7f4c678
+SHA256: cb9b0cadc63a95bab02d12b0e842f9e3a568ae8e9430cb5eeb9bc7bac3701a0d
+SHA512: e82bffbacd903f643ba0f2863f6b9533fd7e6e6608f38149eaef5448eefa1261125c5163a27ef6320257248a0eff6db2c4459245f4b88b430091c22beef5ec86
 Homepage: https://github.com/LucaMac586/LucaX-OS
 Description: Actualizador de LucaX
  Comprueba el repositorio APT de LucaX, descarga las actualizaciones y las

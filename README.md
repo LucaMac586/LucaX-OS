@@ -1,10 +1,37 @@
-# LucaX 0.1.27
+# LucaX 0.1.28
 
 Distro **Live USB/DVD** basada en Ubuntu 22.04 (Jammy) y XFCE. Se prueba en
 VirtualBox y su objetivo es **instalar LucaX**.
 
-> La ISO recomendada sigue siendo la 0.1.25. Las versiones 0.1.26 y 0.1.27 son
-> actualizaciones del sistema instalado (no requieren ISO nueva).
+> La ISO recomendada sigue siendo la 0.1.25. Las versiones 0.1.26, 0.1.27 y
+> 0.1.28 son actualizaciones del sistema instalado (no requieren ISO nueva).
+
+## Cambios de 0.1.28
+
+- **Guest Additions retiradas.** Ya no se activan los módulos
+  `vboxguest`, `vboxsf` y `vboxvideo` de VirtualBox: se bloquean en
+  `/etc/modprobe.d/lucax-no-virtualbox.conf` (con `install ... /bin/false`
+  para que no se carguen ni como dependencia), se descargan los que estuvieran
+  cargados, se regenera el initramfs y se elimina el archivo Live que forzaba
+  `vboxvideo`. Si se hubieran instalado paquetes `virtualbox-guest-*` o restos
+  del CD de Guest Additions, también se purgan. Estos módulos forman parte del
+  kernel oficial de Ubuntu (`linux-modules`), por lo que no se pueden borrar
+  sin recompilar el kernel; el bloqueo los deja fuera de uso. Al no usarlos,
+  en VirtualBox la resolución puede quedar fija y no habrá autoajuste ni
+  carpetas compartidas.
+- **Pendrives y discos USB detectados y montados.** La ISO no incluía el
+  monitor de volúmenes de GVfs ni el agente de PolicyKit, así que el pendrive
+  aparecía en `/dev` pero no en el escritorio ni se montaba. La actualización
+  instala `gvfs`, `gvfs-daemons`, `thunar-volman`, `policykit-1-gnome`,
+  `lsof`, `libgcr-base-3-1`, `libgck-1-0`, `usbutils` y `exfatprogs` (para
+  pendrives exFAT), además de dejar activo `udisks2`. Todo se instala desde
+  `.deb` incluidos en `lucax-base` mediante `lucax-usb-setup.service`, fuera
+  de la transacción de `dpkg`, con reintento al arrancar si algo falla.
+- **Si usas VirtualBox en el anfitrión:** para pasar el pendrive a la máquina
+  virtual hace falta el *Extension Pack* de VirtualBox instalado en el HOST,
+  el controlador USB activado en la configuración de la VM y conectar el
+  dispositivo desde **Dispositivos → USB**. Las Guest Additions del invitado
+  no son necesarias para el USB.
 
 ## Cambios de 0.1.27
 
@@ -230,6 +257,10 @@ apartado siguiente). El flujo es:
 6. Desde la 0.1.27 el aviso se muestra solo (2 minutos tras arrancar o al
    iniciar sesión) con los botones **Reiniciar ahora** y **Recuérdamelo más
    tarde**. No hace falta abrir una terminal.
+7. En la 0.1.28 `lucax-usb-setup.service` instala el soporte de pendrives y
+   `lucax-disable-guest-additions` deja fuera los módulos de VirtualBox; el
+   registro queda en `/var/log/lucax-usb-install.log` y
+   `/var/log/lucax-no-vbox.log`.
 
 ### En una instalación anterior (0.1.21, 0.1.22 o 0.1.23)
 
@@ -285,7 +316,7 @@ SCOPE=lucax          # solo paquetes lucax-*; "all" incluye Ubuntu/seguridad
 
 1. Cambia el código o los archivos del paquete.
 2. Sube la versión en `packaging/lucax-*/DEBIAN/control` (por ejemplo,
-   `lucax-base` de 0.1.26 a 0.1.27).
+   `lucax-base` de 0.1.27 a 0.1.28).
 3. Ejecuta `tools/build-lucax-repo.sh`. Regenera `repo/` y lo firma con la clave
    privada local (`.lucax-repo-gnupg`, nunca se publica).
 4. Haz commit de `repo/` y súbelo a `main`. Los sistemas instalados lo verán en

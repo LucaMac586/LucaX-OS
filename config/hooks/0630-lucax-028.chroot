@@ -1,0 +1,18 @@
+#!/bin/sh
+# LucaX 0.1.28: no activar las Guest Additions de VirtualBox y asegurar el
+# montaje de pendrives en el sistema instalado.
+set -e
+
+mkdir -p /etc/modprobe.d
+cat > /etc/modprobe.d/lucax-no-virtualbox.conf <<'EOF'
+# LucaX: las Guest Additions de VirtualBox no vienen activadas.
+# "install ... /bin/false" impide cargarlos incluso como dependencia.
+blacklist vboxguest
+blacklist vboxsf
+blacklist vboxvideo
+install vboxguest /bin/false
+install vboxsf /bin/false
+install vboxvideo /bin/false
+EOF
+
+rm -f /usr/share/live/config/xserver-xorg/vboxvideo.conf

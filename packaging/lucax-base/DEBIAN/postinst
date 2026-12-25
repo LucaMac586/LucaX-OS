@@ -1,6 +1,7 @@
 #!/bin/sh
-# Ajustes de la actualización 0.1.27:
-#  - mantiene el mezclador de audio y su servicio de instalación
+# Ajustes de la actualización 0.1.28:
+#  - activa la detección de pendrives (gvfs, thunar-volman, PolicyKit, exFAT)
+#  - desactiva las Guest Additions de VirtualBox (módulos y restos)
 #
 # Ajustes que se mantienen de 0.1.25:
 #  - retira Pedrozilla (ya no forma parte de LucaX)
@@ -43,8 +44,13 @@ fi
 # de este paquete. No se pueden instalar desde aquí porque dpkg mantiene el
 # bloqueo durante la configuración; el servicio oneshot los instala en cuanto
 # termina la transacción (o en el siguiente arranque si algo falla).
+# La configuración Live que forzaba vboxvideo tampoco debe quedar en el
+# sistema instalado. El archivo de blacklist ya viene en este paquete.
+rm -f "$ROOT/usr/share/live/config/xserver-xorg/vboxvideo.conf"
+
 if [ -z "$ROOT" ] && [ -d /run/systemd/system ]; then
     systemctl --no-block start lucax-audio-install.service >/dev/null 2>&1 || true
+    systemctl --no-block start lucax-usb-setup.service >/dev/null 2>&1 || true
 fi
 
 exit 0

@@ -1,0 +1,16 @@
+[Unit]
+Description=LucaX: activar deteccion de USB y retirar Guest Additions
+DefaultDependencies=no
+After=local-fs.target lucax-updater-apply.service
+Before=display-manager.service
+ConditionPathExists=/usr/lib/lucax/usb-packages
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lucax-install-usb
+ExecStart=/usr/local/sbin/lucax-disable-guest-additions
+TimeoutStartSec=10min
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
