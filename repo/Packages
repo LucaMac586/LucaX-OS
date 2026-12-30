@@ -1,17 +1,17 @@
 Package: lucax-base
 Architecture: all
-Version: 0.1.28
+Version: 0.1.29
 Priority: optional
 Section: metapackages
 Maintainer: LucaX <LucaMac586@users.noreply.github.com>
 Installed-Size: 3508
-Depends: lucax-updater (>= 1.0.2)
-Filename: lucax-base_0.1.28_all.deb
-Size: 3287120
-MD5sum: 535c3eeb32dd28b0e571e05ebf6381f4
-SHA1: 17006b0f622bebb33918afcb679e604fd80446d8
-SHA256: 64d59ec6a072ff3919a82ef10c376982d7bd0f555114ecdbefd21df005f4b0f9
-SHA512: 4235f487dddac46a42cb8b64db62e928a4a27c8ea29130b25fcefef80dd180dab274fe43337b8f38a90dc50a8d99eaf480a89472eea25a1eeea107f877f85aa5
+Depends: lucax-updater (>= 1.0.3)
+Filename: lucax-base_0.1.29_all.deb
+Size: 3294056
+MD5sum: 8ee9f9f186127a6e5d77deb2136f284c
+SHA1: 939a8be5824b9fe9d24a59c59fda7531e62060cc
+SHA256: f5dada136356de26f5d17dd4f1218b38ed82c0aba2dcd45e5e31b26c815cc81b
+SHA512: a8e68692923b9255d37115ebb85e20c7e7e13f4fa99eced651ead306c78e81ef21fdeab81f9d3cfa65e4100a5aff685aa66d8331f76592ec8d1f63fc5c9731aa
 Homepage: https://github.com/LucaMac586/LucaX-OS
 Description: Metapaquete base de LucaX
  Identifica la versión instalada de LucaX y mantiene el actualizador del
@@ -21,18 +21,18 @@ Description: Metapaquete base de LucaX
 
 Package: lucax-updater
 Architecture: all
-Version: 1.0.2
+Version: 1.0.3
 Priority: optional
 Section: admin
 Maintainer: LucaX <LucaMac586@users.noreply.github.com>
 Installed-Size: 136
 Depends: apt, systemd, libnotify-bin, ca-certificates, python3-gi, gir1.2-glib-2.0, xfce4-notifyd
-Filename: lucax-updater_1.0.2_all.deb
-Size: 9952
-MD5sum: 9bb6c7f5a15139681730cf8f66e47d9e
-SHA1: cc505f74941a8a950c41409870a770b24f50ce9a
-SHA256: 00f44582ac797abc146b55c7d1e4a64aa17bc547e69831a468f4295fc3968a19
-SHA512: 291987e582933405878075ae07ae0195039476b1ebe40c4e6fe6a984d8dff2575c9a10999bd4c6447a7d073dbeb14e06feff74d044cdea06ee89c8d066a7f2cf
+Filename: lucax-updater_1.0.3_all.deb
+Size: 10018
+MD5sum: 9d278530ee376d633380a42b4237b247
+SHA1: d8df28fc647f3e4b74ec65b7ad35daabfd98f9db
+SHA256: 70f93001546d602f74e4ef18d81a269445800e81c15e5e4fb0cd770c03f580b6
+SHA512: e34d2d5f2bf537b65c6377cec2a33173004876774f8aa98f9d31d34de394052e3c720e3e84092a78351a03bd9d3f6500febe85bf7086612989f305d143c9c542
 Homepage: https://github.com/LucaMac586/LucaX-OS
 Description: Actualizador de LucaX
  Comprueba el repositorio APT de LucaX, descarga las actualizaciones y las

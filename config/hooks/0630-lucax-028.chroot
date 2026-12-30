@@ -29,3 +29,38 @@ find "$MODDIR" -type d -name vboxvideo -empty -delete 2>/dev/null || true
 exit 0
 EOF
 chmod 0755 /etc/initramfs-tools/hooks/zz-lucax-no-vbox
+
+# Panel XFCE: icono de Aplicaciones visible (el tema no traía el icono).
+PANEL=/etc/xdg/xfce4/panel/default.xml
+if [ -f "$PANEL" ] && ! grep -q 'button-icon' "$PANEL"; then
+    python3 - <<'PY2'
+p='/etc/xdg/xfce4/panel/default.xml'
+s=open(p).read()
+old='    <property name="plugin-1" type="string" value="applicationsmenu"/>'
+new='''    <property name="plugin-1" type="string" value="applicationsmenu">
+      <property name="button-icon" type="string" value="/usr/share/pixmaps/lucax-logo.png"/>
+      <property name="button-title" type="string" value="Aplicaciones"/>
+      <property name="show-button-title" type="bool" value="false"/>
+    </property>'''
+if old in s:
+    open(p,'w').write(s.replace(old,new))
+    print('panel patched')
+PY2
+fi
+
+# Lanzador de "Buscar actualizaciones" en Aplicaciones > Sistema.
+mkdir -p /usr/share/applications
+cat > /usr/share/applications/lucax-buscar-actualizaciones.desktop <<'EOF'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Buscar actualizaciones
+GenericName=Actualizaciones del sistema
+Comment=Busca actualizaciones de LucaX y te avisa si hay alguna pendiente
+Exec=/usr/local/bin/lucax-check-updates-ui
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;PackageManager;GTK;
+Keywords=actualizar;update;upgrade;lucax;
+StartupNotify=false
+EOF

@@ -48,6 +48,44 @@ fi
 # sistema instalado. El archivo de blacklist ya viene en este paquete.
 rm -f "$ROOT/usr/share/live/config/xserver-xorg/vboxvideo.conf"
 
+# Icono del menú de aplicaciones en el panel XFCE (ruta de xubuntu/xfce4-panel).
+PANEL_XML="$ROOT/etc/xdg/xfce4/panel/default.xml"
+if [ -f "$PANEL_XML" ] && ! grep -q 'button-icon' "$PANEL_XML"; then
+    ROOT="$ROOT" python3 - <<'PY2'
+import os
+p = os.environ.get('ROOT','') + '/etc/xdg/xfce4/panel/default.xml'
+s = open(p, encoding='utf-8').read()
+old = '    <property name="plugin-1" type="string" value="applicationsmenu"/>'
+new = """    <property name="plugin-1" type="string" value="applicationsmenu">
+      <property name="button-icon" type="string" value="/usr/share/pixmaps/lucax-logo.png"/>
+      <property name="button-title" type="string" value="Aplicaciones"/>
+      <property name="show-button-title" type="bool" value="false"/>
+    </property>"""
+if old in s:
+    open(p, 'w', encoding='utf-8').write(s.replace(old, new))
+PY2
+fi
+
+# Instalar lanzador de "Buscar actualizaciones" si falta (por seguridad).
+UPD_DESKTOP="$ROOT/usr/share/applications/lucax-buscar-actualizaciones.desktop"
+if [ ! -f "$UPD_DESKTOP" ]; then
+    mkdir -p "$ROOT/usr/share/applications"
+    cat > "$UPD_DESKTOP" <<'EOF'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Buscar actualizaciones
+GenericName=Actualizaciones del sistema
+Comment=Busca actualizaciones de LucaX y te avisa si hay alguna pendiente
+Exec=/usr/local/bin/lucax-check-updates-ui
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;PackageManager;GTK;
+Keywords=actualizar;update;upgrade;lucax;
+StartupNotify=false
+EOF
+fi
+
 if [ -z "$ROOT" ] && [ -d /run/systemd/system ]; then
     systemctl --no-block start lucax-audio-install.service >/dev/null 2>&1 || true
     systemctl --no-block start lucax-usb-setup.service >/dev/null 2>&1 || true

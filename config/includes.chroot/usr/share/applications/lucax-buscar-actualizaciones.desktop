@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Buscar actualizaciones
+GenericName=Actualizaciones del sistema
+Comment=Busca actualizaciones de LucaX y te avisa si hay alguna pendiente
+Exec=/usr/local/bin/lucax-check-updates-ui
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;PackageManager;GTK;
+Keywords=actualizar;update;upgrade;lucax;
+StartupNotify=false

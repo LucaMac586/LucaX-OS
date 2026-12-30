@@ -4,27 +4,27 @@ Hash: SHA256
 Architectures: amd64
 Codename: jammy
 Components: main
-Date: Fri, 25 Dec 2026 22:28:20 +0000
+Date: Wed, 30 Dec 2026 22:18:40 +0000
 Description: LucaX updates
 Label: LucaX
 Origin: LucaX
 Suite: jammy
 MD5Sum:
- afcc196739834b893801dfbf94822af8             1824 Packages
- ec3b95ab8a4e370042b63b5e07492af7             1019 Packages.gz
+ 73a70fb19dc6de77e49bea3f49b8d041             1825 Packages
+ 63579462a89cc7a6500807bee0038da4             1022 Packages.gz
 SHA1:
- 9cb43c8bede83baba5cfdec6683eeb97bd7eff81             1824 Packages
- a502ad6c981af685d4ea4a535c2ac4efa11fc324             1019 Packages.gz
+ 9676ecdfff7089160273034394d41d9fb65655b5             1825 Packages
+ 37a0be2c1fe2c00eab75dcd51b71467596f5247f             1022 Packages.gz
 SHA256:
- e5ee444dad2ddf7ef10fe2a3127ca8e94e30e4f8cbc1268c078e93fcee56ed79             1824 Packages
- 3ab276a5e84a3c0df154640923f8903df2b3cee38bbfed5518ba5f4e182c3349             1019 Packages.gz
+ eb6e7a0f22c57ceb508a17eee1dd5abdad5e728bc589fbeb47ebeee04c880667             1825 Packages
+ 96e673d2c3d77a1bfe3548eb67662afd7858954bd2222bccb6742875d70b9b72             1022 Packages.gz
 SHA512:
- a0c977d3c5984b9bab76348fbe24f8c6e637849cfec96d91ad03a14123f99af34717efdd3806f85e1068bcc5d04c850fe40b838094869ba2f0a7c8038a04a3bb             1824 Packages
- bd8649e3c1d5f189ce8fc98a05a6af3cf94ee55cf2800c473caad986456df6a46f9df6a101621974b8cf0eb1a97b5534523dbaece5a032a2966b4937308203e4             1019 Packages.gz
+ b6e205e52f7300e4ba18b71c469b74c1fc8101b39f31fc167e772c8effb5867ddd78d3d973efb43917416906cc022c2f25b4fec54df43b515d9d9bd7c49806c6             1825 Packages
+ 57cee7033376c6efd348f85b631410e36fc0509dd383633659811f83a5602674107fd0b0fec54438d62b7f08de11bef266bcd4352421651151c603696967eb13             1022 Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYIAB0WIQSIBcTZP2lkZ3lfhnm4xtsG7g0mLQUCay7uBAAKCRC4xtsG7g0m
-LZ3sAQDr36O6opUhRiikMlpLHk7bbVipxKzHD665NvLlMCH80AD/Vn5ZluD7cGnl
-r4gQfhsAMl3zk3TIXpJXsICeGh6ivAg=
-=UDmB
+iHUEARYIAB0WIQSIBcTZP2lkZ3lfhnm4xtsG7g0mLQUCazWDQAAKCRC4xtsG7g0m
+LbuuAP4heYw1zStqb53BJCNExBJas9upgt3hCENgKQgnYj3uewEA8Faie+unVnQi
+TecWKXRwdKATc1WAR0IybzLHufG25w8=
+=ukpl
 -----END PGP SIGNATURE-----

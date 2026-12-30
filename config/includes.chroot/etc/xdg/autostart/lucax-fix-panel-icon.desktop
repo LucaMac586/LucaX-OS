@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=LucaX panel icon fix
+Comment=Ajusta el icono del menú de aplicaciones
+Exec=/usr/local/bin/lucax-fix-panel-icon
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true
+Terminal=false

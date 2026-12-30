@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+APP = "Actualizaciones de LucaX"
+PENDING = Path("/var/lib/lucax-updater/pending")
+LOG = Path("/var/lib/lucax-updater/updater.log")
+SNOOZE_SECONDS = int(os.environ.get("LUCAX_SNOOZE_SECONDS", "1800"))
+
+
+def user_state_dir():
+    base = os.environ.get("XDG_STATE_HOME") or os.path.join(os.path.expanduser("~"), ".local", "state")
+    p = Path(base) / "lucax-updater"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def notify(summary, body, icon):
+    ns = shutil.which("notify-send")
+    if not ns:
+        return
+    subprocess.run([ns, "-a", APP, "-u", "normal", "-i", icon, summary, body],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+
+def read_pending():
+    try:
+        lines = PENDING.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        if line.startswith("packages="):
+            return line.split("=", 1)[1].strip()
+    return ""
+
+
+def tail_log():
+    try:
+        return LOG.read_text(encoding="utf-8", errors="replace").splitlines()[-20:]
+    except OSError:
+        return []
+
+
+def show_pending(packages):
+    body = "Se instalará al reiniciar el equipo."
+    if packages:
+        short = packages if len(packages) <= 180 else packages[:180] + "..."
+        body = "Se instalará al reiniciar el equipo: %s" % short
+    try:
+        from gi.repository import Gio, GLib
+    except Exception:
+        notify("Hay una actualización pendiente", body + " Reinicia el equipo para instalarla.", "software-update-available")
+        return 0
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        caps = set(bus.call_sync("org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+                   "org.freedesktop.Notifications", "GetCapabilities", None, None,
+                   Gio.DBusCallFlags.NONE, -1, None).unpack()[0])
+        if "actions" not in caps:
+            notify("Hay una actualización pendiente", body, "software-update-available")
+            return 0
+        params = GLib.Variant("(susssasa{sv}i)",
+            (APP, 0, "software-update-available", "Hay una actualización pendiente", body,
+             ["reboot", "Reiniciar ahora", "later", "Recuérdamelo más tarde"], {}, 0))
+        reply = bus.call_sync("org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+                   "org.freedesktop.Notifications", "Notify", params, None,
+                   Gio.DBusCallFlags.NONE, -1, None)
+        nid = int(reply.unpack()[0])
+    except Exception:
+        notify("Hay una actualización pendiente", body, "software-update-available")
+        return 0
+
+    result = {"action": None}
+    loop = GLib.MainLoop()
+
+    def on_action(_c, _s, _p, _i, _sig, params):
+        try:
+            n, key = params.unpack()
+        except Exception:
+            return
+        if int(n) == nid:
+            result["action"] = key
+            loop.quit()
+
+    def on_closed(_c, _s, _p, _i, _sig, params):
+        try:
+            n, _r = params.unpack()
+        except Exception:
+            return
+        if int(n) == nid:
+            loop.quit()
+
+    s1 = bus.signal_subscribe(None, "org.freedesktop.Notifications", "ActionInvoked",
+                              "/org/freedesktop/Notifications", None, Gio.DBusSignalFlags.NONE, on_action)
+    s2 = bus.signal_subscribe(None, "org.freedesktop.Notifications", "NotificationClosed",
+                              "/org/freedesktop/Notifications", None, Gio.DBusSignalFlags.NONE, on_closed)
+    GLib.timeout_add_seconds(12 * 60 * 60, lambda: (loop.quit(), False)[1])
+    loop.run()
+    bus.signal_unsubscribe(s1); bus.signal_unsubscribe(s2)
+
+    if result["action"] == "reboot":
+        for cmd in (["systemctl", "reboot"], ["xfce4-session-logout", "--reboot", "--fast"]):
+            if shutil.which(cmd[0]):
+                r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if r.returncode == 0:
+                    return 0
+        notify(APP, "No se pudo reiniciar automáticamente. Reinicia el equipo manualmente.", "dialog-warning")
+    elif result["action"] == "later":
+        (user_state_dir() / "snooze-until").write_text(str(int(time.time()) + SNOOZE_SECONDS) + "\n")
+        notifier = "/usr/local/bin/lucax-update-notify"
+        if os.access(notifier, os.X_OK):
+            subprocess.Popen([notifier, "--from-snooze"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        notify(APP, "Te recordaré en %d minutos." % max(1, SNOOZE_SECONDS // 60), "appointment-soon")
+    return 0
+
+
+def main():
+    notify(APP, "Buscando actualizaciones...", "system-software-update")
+    log_before = LOG.stat().st_size if LOG.exists() else 0
+    r = subprocess.run(["pkexec", "/usr/local/sbin/lucax-updater", "check", "--no-notify"],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if r.returncode in (126, 127):
+        notify(APP, "No se pudo comprobar (autorización cancelada).", "dialog-warning")
+        return 0
+
+    packages = read_pending()
+    if packages is not None:
+        return show_pending(packages)
+
+    # No hay pendientes. Mirar solo el resultado de esta comprobación.
+    try:
+        with LOG.open("r", encoding="utf-8", errors="replace") as f:
+            f.seek(max(0, log_before))
+            recent = f.read()
+    except OSError:
+        recent = "\n".join(tail_log())
+
+    if "No hay actualizaciones de LucaX." in recent:
+        notify("No hay actualizaciones pendientes", "Tu sistema LucaX está actualizado.", "emblem-ok-symbolic")
+        return 0
+    if "Sin red" in recent:
+        notify("No se pudo comprobar actualizaciones", "Comprueba la conexión a Internet e inténtalo de nuevo.", "network-error")
+        return 0
+    if "apt-get update falló" in recent or "No se pudieron descargar" in recent:
+        notify("No se pudo comprobar actualizaciones", "No se pudo contactar con el servidor de actualizaciones. Inténtalo más tarde.", "dialog-warning")
+        return 0
+    if "Ya hay otra comprobación en curso" in recent:
+        # Puede haber un pending previo; si no, informar sin falso "actualizado".
+        if packages is None:
+            notify(APP, "Ya hay una comprobación en curso. Inténtalo de nuevo en unos momentos.", "dialog-information")
+            return 0
+    # Sin archivo pending: no hay actualización descargada/pendiente.
+    notify("No hay actualizaciones pendientes", "Tu sistema LucaX está actualizado.", "emblem-ok-symbolic")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

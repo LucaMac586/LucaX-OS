@@ -50,6 +50,7 @@ have_network() {
 }
 
 ensure_dirs() {
+    umask 022
     mkdir -p "$STATE_DIR"
     chmod 0755 "$STATE_DIR"
 }
@@ -216,7 +217,9 @@ do_check() {
             printf 'packages=%s\n' "$(printf '%s' "$pkgs" | tr '\n' ' ')"
         } > "$PENDING"
         log "Paquetes descargados. Pendientes de instalar al reiniciar."
-        notify_users "Se instalarán al reiniciar el equipo."
+        if [ "${LUCAX_NO_NOTIFY:-0}" != "1" ]; then
+            notify_users "Se instalarán al reiniciar el equipo."
+        fi
     else
         log "No se pudieron descargar las actualizaciones."
         exit 0
@@ -314,6 +317,9 @@ case "$cmd" in
         mkdir -p /run/lock
         exec 9>"$LOCK"
         flock -n 9 || { log "Ya hay otra comprobación en curso."; exit 0; }
+        case " ${*:-} " in
+            *" --no-notify "*) LUCAX_NO_NOTIFY=1; export LUCAX_NO_NOTIFY ;;
+        esac
         do_check
         ;;
     apply)

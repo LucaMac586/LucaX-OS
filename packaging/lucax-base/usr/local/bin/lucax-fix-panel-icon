@@ -1,0 +1,22 @@
+#!/bin/sh
+# Pone el icono de LucaX al menú de aplicaciones del panel XFCE si no tiene.
+# Se ejecuta una vez por usuario (autostart).
+set -eu
+
+MARK="${XDG_CONFIG_HOME:-$HOME/.config}/lucax/panel-icon-fixed"
+[ -f "$MARK" ] && exit 0
+mkdir -p "$(dirname "$MARK")"
+
+command -v xfconf-query >/dev/null 2>&1 || exit 0
+
+for p in $(xfconf-query -c xfce4-panel -l 2>/dev/null | grep -E '^/plugins/plugin-[0-9]+$'); do
+    type=$(xfconf-query -c xfce4-panel -p "$p" 2>/dev/null || true)
+    [ "$type" = "applicationsmenu" ] || continue
+    if ! xfconf-query -c xfce4-panel -p "$p/button-icon" >/dev/null 2>&1; then
+        xfconf-query -c xfce4-panel -p "$p/button-icon" -n -t string -s /usr/share/pixmaps/lucax-logo.png 2>/dev/null ||         xfconf-query -c xfce4-panel -p "$p/button-icon" -t string -s /usr/share/pixmaps/lucax-logo.png 2>/dev/null || true
+    fi
+    xfconf-query -c xfce4-panel -p "$p/show-button-title" -n -t bool -s false 2>/dev/null ||     xfconf-query -c xfce4-panel -p "$p/show-button-title" -t bool -s false 2>/dev/null || true
+done
+
+touch "$MARK"
+exit 0

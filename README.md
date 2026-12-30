@@ -1,12 +1,12 @@
-# LucaX 0.1.28
+# LucaX 0.1.29
 
 Distro **Live USB/DVD** basada en Ubuntu 22.04 (Jammy) y XFCE. Se prueba en
 VirtualBox y su objetivo es **instalar LucaX**.
 
-> Hay ISO de la **0.1.28** (`lucax-0.1.28-amd64.iso`) con todos los cambios
-> ya integrados. Las versiones 0.1.26 y 0.1.27 fueron actualizaciones del
-> sistema instalado; quien tenga 0.1.25 instalada puede seguir recibiéndolas
-> por el canal APT sin cambiar de ISO.
+> Hay ISO de la **0.1.28** (`lucax-0.1.28-amd64.iso`) con los cambios ya
+> integrados. Las versiones 0.1.26 a 0.1.29 son actualizaciones del sistema
+> instalado; quien tenga 0.1.25 instalada puede recibirlas por el canal APT
+> sin cambiar de ISO.
 
 ## ISO 0.1.28
 
@@ -14,6 +14,22 @@ VirtualBox y su objetivo es **instalar LucaX**.
 - Tamaño: 1.722.990.592 bytes
 - SHA256: `6f7693b80285426b5ce1c5513a299f5edc460a9a677ec4333cf2e679449e7264`
 - Una sola entrada de arranque: **Install LucaX**.
+
+## Cambios de 0.1.29
+
+- **Icono del menú de aplicaciones.** El botón de aplicaciones del panel XFCE
+  mostraba una "X" azul porque no tenía icono configurado. Se fija
+  `/usr/share/pixmaps/lucax-logo.png` como icono del menú y el título
+  "Aplicaciones" en el panel por defecto; en sistemas ya instalados un
+  autostart de usuario (`lucax-fix-panel-icon`) lo aplica una sola vez.
+- **"Buscar actualizaciones" en Aplicaciones > Sistema.** Añade el lanzador
+  `lucax-buscar-actualizaciones.desktop` que ejecuta
+  `lucax-check-updates-ui`: comprueba actualizaciones con `lucax-updater`,
+  muestra un aviso mientras busca y, si hay una actualización pendiente,
+  ofrece **Reiniciar ahora** o **Recuérdamelo más tarde**. Si no hay
+  actualizaciones pendientes, muestra una notificación con el icono de
+  verificación (`emblem-ok-symbolic`) indicando que el sistema está
+  actualizado.
 
 ## Cambios de 0.1.28
 
@@ -325,7 +341,7 @@ SCOPE=lucax          # solo paquetes lucax-*; "all" incluye Ubuntu/seguridad
 
 1. Cambia el código o los archivos del paquete.
 2. Sube la versión en `packaging/lucax-*/DEBIAN/control` (por ejemplo,
-   `lucax-base` de 0.1.27 a 0.1.28).
+   `lucax-base` de 0.1.28 a 0.1.29).
 3. Ejecuta `tools/build-lucax-repo.sh`. Regenera `repo/` y lo firma con la clave
    privada local (`.lucax-repo-gnupg`, nunca se publica).
 4. Haz commit de `repo/` y súbelo a `main`. Los sistemas instalados lo verán en
